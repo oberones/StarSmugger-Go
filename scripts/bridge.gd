@@ -1,0 +1,359 @@
+extends "res://scripts/console_view.gd"
+
+const Voyage = preload("res://scripts/voyage.gd")
+const Sound = preload("res://scripts/audio.gd")
+const MENU_LAYOUT = "res://content/UI/MenuLayouts/main-menu.json"
+
+var run := Voyage.new()
+var sound := Sound.new()
+var menu_font := FontVariation.new()
+var menu: Dictionary
+var screen := "menu"
+var suspended := ""
+var quantities := {}
+var destination := 0
+var elapsed := 0.0
+var ship: Sprite2D
+var skip: Button
+var message := ""
+var busy := false
+var shot_path := ""
+var test_path := ""
+
+func _ready():
+	add_child(sound)
+	sound.setup(run.rules)
+	menu_font.base_font = FONT
+	menu_font.variation_embolden = 0.45
+	menu = JSON.parse_string(FileAccess.get_file_as_string(MENU_LAYOUT))
+	var args := OS.get_cmdline_args() + OS.get_cmdline_user_args()
+	for i in range(args.size()-1):
+		if args[i] == "--screenshot":
+			shot_path = args[i+1]
+		if args[i] == "--self-test":
+			test_path = args[i+1]
+	if test_path.is_empty() and shot_path.is_empty():
+		get_window().unfocusable = false
+		get_window().grab_focus()
+	else:
+		sound.quiet = true
+		AudioServer.set_bus_mute(0, true)
+		OS.low_processor_usage_mode = false
+	get_window().min_size = Vector2i(720,480)
+	if not test_path.is_empty():
+		run.save_path = test_path + ".voyage-" + str(OS.get_process_id())
+		run.rng.seed = 69143
+	show_screen("menu")
+	if not shot_path.is_empty():
+		take_picture()
+	elif not test_path.is_empty():
+		var pilot = preload("res://scripts/flight_check.gd").new()
+		add_child(pilot)
+		pilot.call_deferred("fly", self, test_path)
+
+func clicked():
+	if not sound.quiet:
+		sound.fx.play()
+
+func _input(event):
+	if busy or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	match event.keycode:
+		KEY_ESCAPE:
+			if screen == "menu" and suspended.is_empty():
+				return
+			get_viewport().set_input_as_handled()
+			if screen == "menu":
+				resume()
+			else:
+				suspended = screen
+				show_screen("menu")
+		KEY_SPACE, KEY_ENTER, KEY_KP_ENTER:
+			if screen == "flight" and elapsed > run.rules["skip delay"]:
+				get_viewport().set_input_as_handled()
+				land()
+			elif screen == "over" and event.keycode != KEY_SPACE:
+				get_viewport().set_input_as_handled()
+				new_game()
+		KEY_LEFT, KEY_RIGHT:
+			if screen == "travel":
+				get_viewport().set_input_as_handled()
+				select_destination(1 if event.keycode == KEY_RIGHT else -1)
+
+func show_screen(next: String):
+	screen = next
+	reset_view()
+	match screen:
+		"menu": draw_menu()
+		"port": draw_port()
+		"trade": draw_trade()
+		"travel": draw_travel()
+		"flight": draw_flight()
+		"over": draw_over()
+	sound.theme_song("singularity" if screen == "menu" else "world_default")
+
+func resume():
+	var previous := suspended
+	suspended = ""
+	message = ""
+	show_screen(previous)
+
+func draw_menu():
+	picture(menu.BackgroundAsset, FULL)
+	var actions := {"NewGame":new_game,"LoadGame":load_game,"SaveGame":manual_save,"Quit":get_tree().quit}
+	for entry in menu.Elements:
+		var box := Rect2(entry.X, entry.Y, entry.Width, entry.Height)
+		if entry.Id == "title":
+			box.position.x -= 360
+			box.size.x += 720
+			var title := caption(entry.Text, box, 24*int(entry.FontScale), Color("#38f58b"), true)
+			title.add_theme_font_override("font", menu_font)
+		if entry.Type != "ButtonMask":
+			continue
+		var enabled := true
+		var tip := ""
+		if entry.Action == "LoadGame":
+			enabled = FileAccess.file_exists(run.save_path) or run.legacy_available()
+			tip = "" if enabled else "A saved voyage will appear here."
+		if entry.Action == "SaveGame":
+			enabled = run.port >= 0 and suspended != "over" and not run.stranded()
+			tip = "" if enabled else "Start a voyage to save it."
+		box.position.x -= 50
+		box.size.x += 100
+		var choice := button(entry.Action, entry.Label, box, actions[entry.Action], enabled, true, 44, tip)
+		choice.add_theme_font_override("font", menu_font)
+	if not suspended.is_empty():
+		button("resume", "Resume voyage", Rect2(642,804,316,52), resume, true, true, 35)
+	if not message.is_empty():
+		notice(message)
+
+func new_game():
+	if busy:
+		return
+	busy = true
+	await get_tree().create_timer(float(run.rules["new game delay"])).timeout
+	run.start()
+	suspended = ""
+	message = ""
+	busy = false
+	show_screen("port")
+
+func manual_save():
+	if run.port < 0 or run.stranded():
+		return
+	var target := "travel" if suspended == "travel" else "port"
+	message = "Voyage saved." if run.save(target) else "Save failed. Check available disk space."
+	show_screen("menu")
+
+func load_game():
+	var loaded := run.restore()
+	if loaded.is_empty() and not FileAccess.file_exists(run.save_path):
+		loaded = run.restore_legacy()
+	if loaded.is_empty():
+		message = "Could not read this save. Your current voyage is still available."
+		show_screen("menu")
+		return
+	message = ""
+	suspended = ""
+	if loaded == "travel":
+		open_routes()
+	else:
+		show_screen(loaded)
+
+func notice(words: String):
+	panel(Rect2(230,935,1076,51))
+	caption(words, Rect2(240,935,1056,51), 22, AMBER, true)
+
+func status_text() -> String:
+	return "%d credits     Cargo %d / %d" % [run.credits, run.cargo_load(), run.capacity]
+
+func draw_port():
+	var p: Dictionary = run.ports[run.port]
+	picture("Ports/"+str(p.id), FULL)
+	picture("UI/infoPanel", Rect2(418,116,700,558))
+	caption("Welcome to " + str(p.name), Rect2(478,165,578,76), 34, CYAN, false, true)
+	caption(p.description, Rect2(478,254,578,77), 26, INK, false, true)
+	if not run.news.is_empty():
+		caption("RECENT EVENT", Rect2(478,346,570,30), 21, AMBER)
+		caption(run.news, Rect2(478,381,570,45), 32, Color("#ffe59d"))
+		caption(run.report, Rect2(478,429,578,92), 24, INK, false, true)
+	var hud := caption(status_text(), Rect2(478,534,580,45), 26, GREEN)
+	hud.name = "HoldReadout"
+	for i in 3:
+		var x := 438+i*230
+		var icon := ["iconTrade","iconShip","iconFuel"][i] as String
+		var img := picture("UI/"+icon, Rect2(x,782,200,122))
+		if i == 2:
+			img.modulate = Color("#9babb4")
+	button("market","Visit Trader",Rect2(438,914,200,60),open_market)
+	button("ship","Return to Ship",Rect2(668,914,200,60),open_routes)
+	button("fuel","Refuel Ship",Rect2(898,914,200,60),func(): pass,false,false,25,"Fuel is included in the travel fare.")
+
+func open_market():
+	quantities.clear()
+	message = ""
+	show_screen("trade")
+
+func open_routes():
+	destination = run.rng.randi_range(0,3)
+	message = ""
+	show_screen("travel")
+
+func trade_action(id: String, buying: bool):
+	var qty := int(quantities.get(id,1))
+	if run.trade(id,qty,buying):
+		var verb := "Bought" if buying else "Sold"
+		message = "%s %d × %s for %d credits." % [verb,qty,run.items[id].name,qty*run.price(id)]
+	draw_again(("buy_" if buying else "sell_")+id)
+
+func change_quantity(id: String, direction: int):
+	quantities[id] = clampi(int(quantities.get(id,1))+direction,1,run.capacity)
+	draw_again(("plus_" if direction > 0 else "minus_")+id)
+
+func draw_again(action: String):
+	var was_focused := get_viewport().gui_get_focus_owner() != null
+	show_screen(screen)
+	if was_focused and buttons.has(action) and not buttons[action].disabled:
+		buttons[action].grab_focus()
+
+func draw_trade():
+	var p: Dictionary = run.ports[run.port]
+	picture("Trade/%sTrade" % p.id,FULL)
+	picture("Trade/tradeTerminal",Rect2(133,102,1270,835))
+	caption(p.name,Rect2(222,165,660,56),37,AMBER)
+	var hud := caption(status_text(),Rect2(865,176,455,42),24,CYAN)
+	hud.name = "HoldReadout"
+	for header in [["Commodity",232],["Price",757],["Hold",879],["Quantity",978]]:
+		caption(header[0],Rect2(header[1],239,140,35),22,DIM)
+	for i in run.stock.size():
+		draw_listing(run.stock[i], 282+i*76)
+	var feedback := "Choose a quantity to buy or sell." if message.is_empty() else message
+	caption(feedback, Rect2(232,741,1068,38),23,GREEN)
+	button("back","Back",Rect2(1080,812,115,53),func(): show_screen("port"))
+	button("done","Done",Rect2(1204,812,115,53),done_trading)
+
+func draw_listing(id: String, y: int):
+	var item: Dictionary = run.items[id]
+	var qty := int(quantities.get(id,run.rules["initial quantity"]))
+	caption(item.name,Rect2(232,y,500,37),29)
+	caption(item.description,Rect2(232,y+30,524,44),18,DIM,false,true)
+	var quote := run.price(id)
+	var expected := maxi(1,int(item.base * (1.0 + run.markup(id,run.ports[run.port].zone))))
+	var ratio := float(quote)/expected
+	var tint := GREEN
+	var marker := ""
+	if absf(ratio-run.rules["strike ratio"]) < run.rules["strike tolerance"]:
+		marker = "++"
+		tint = Color("#ff8e80")
+	elif absf(ratio-run.rules["glut ratio"]) < run.rules["glut tolerance"]:
+		marker = "--"
+		tint = CYAN
+	elif ratio < run.rules["bargain ratio"]:
+		tint = INK
+	elif ratio > run.rules["expensive ratio"]:
+		tint = AMBER
+	caption("%d%s" % [quote,marker],Rect2(757,y,120,46),25,tint)
+	caption(str(int(run.cargo.get(id,0))),Rect2(889,y,67,46),25,CYAN)
+	button("minus_"+id,"−",Rect2(963,y,42,46),change_quantity.bind(id,-1),qty>1)
+	caption(str(qty),Rect2(1008,y,49,46),24,INK,true)
+	button("plus_"+id,"+",Rect2(1058,y,42,46),change_quantity.bind(id,1),qty<run.capacity)
+	var can_buy := qty <= run.trade_limit(id,true)
+	button("buy_"+id,"Buy",Rect2(1122,y,81,46),trade_action.bind(id,true),can_buy,false,23,"" if can_buy else "Requires %d credits and %d free cargo slots." % [quote*qty,qty])
+	button("sell_"+id,"Sell",Rect2(1210,y,81,46),trade_action.bind(id,false),qty<=run.trade_limit(id,false),false,23,"Sell from your hold at the listed price.")
+
+func done_trading():
+	var next := "over" if run.stranded() else "travel"
+	var saved := run.save(next)
+	if next == "travel":
+		open_routes()
+	else:
+		show_screen(next)
+	if not saved:
+		notice("Autosave failed. You can try Save Game from the menu.")
+
+func draw_travel():
+	var p: Dictionary = run.ports[destination]
+	picture("UI/cockpit",FULL)
+	picture("Ports/%sPreview" % p.id,Rect2(387,137,740,551))
+	picture("UI/terminalTransparent",Rect2(318,60,900,904))
+	var cost := run.fare(destination)
+	panel(Rect2(419,749,505,101),Color("#0c1c23f2"))
+	caption(p.name,Rect2(430,755,520,52),32,CYAN)
+	var info := "%s zone    Fare %d credits" % [run.ZONES[int(p.zone)],cost]
+	if cost == 0:
+		info = "Currently docked here"
+	elif run.credits < cost:
+		info += "  •  Insufficient credits"
+	caption(info,Rect2(430,810,540,35),22,AMBER)
+	button("prev","Prev.",Rect2(936,728,102,52),select_destination.bind(-1),destination>0)
+	button("next","Next",Rect2(1043,728,102,52),select_destination.bind(1),destination<run.ports.size()-1)
+	button("depart","Travel",Rect2(969,790,153,55),depart,cost>0 and cost<=run.credits)
+	button("back","Back",Rect2(427,865,115,45),func(): show_screen("port"))
+	caption("%d credits aboard" % run.credits,Rect2(570,865,335,45),22,DIM)
+
+func select_destination(direction: int):
+	destination = clampi(destination+direction,0,run.ports.size()-1)
+	draw_again("next" if direction>0 else "prev")
+
+func depart():
+	var cost := run.fare(destination)
+	if cost == 0 or cost>run.credits:
+		return
+	elapsed = 0
+	show_screen("flight")
+
+func draw_flight():
+	picture("Screens/travelBackground",FULL)
+	ship = Sprite2D.new()
+	ship.texture = preload("res://content/Screens/shipAnimation.png")
+	ship.hframes = int(run.rules["ship frames"])
+	ship.centered = false
+	surface.add_child(ship)
+	update_ship()
+	var route := "Traveling from %s to %s..." % [run.ports[run.port].name,run.ports[destination].name]
+	panel(Rect2(148,840,1240,58),Color("#07121bc9"))
+	caption(route,Rect2(155,842,1226,52),28,Color.WHITE,true)
+	skip = button("skip","Press SPACE or ENTER to skip",Rect2(520,912,496,51),land,true,true,25)
+	skip.visible = elapsed > run.rules["skip delay"]
+
+func update_ship():
+	var width := float(ship.texture.get_width()) / ship.hframes
+	ship.position = Vector2(-width+(1536+2*width)*elapsed/run.duration(destination),(1024-ship.texture.get_height())/2.0)
+	ship.frame = floori(elapsed*float(run.rules["ship animation rate"])) % ship.hframes
+
+func _process(delta):
+	if screen != "flight":
+		return
+	elapsed += delta
+	update_ship()
+	skip.visible = elapsed > run.rules["skip delay"]
+	skip.modulate.a = clampf((elapsed-float(run.rules["skip delay"]))*2.0,0.0,1.0)
+	if elapsed >= run.duration(destination):
+		land()
+
+func land():
+	if screen != "flight" or not run.arrive(destination):
+		return
+	var next := "over" if run.stranded() else "port"
+	var saved := run.save(next)
+	show_screen(next)
+	if not saved:
+		notice("Autosave failed. You can try Save Game from the menu.")
+
+func draw_over():
+	picture("Screens/gameover_broke",FULL)
+	panel(Rect2(386,245,764,517))
+	caption("Game Over",Rect2(421,281,694,84),68,Color("#ff796e"),true)
+	caption("Stranded at "+str(run.ports[run.port].name),Rect2(439,386,658,64),35,INK,true,true)
+	caption("%d credits aboard\nSellable cargo value    %d credits\nCheapest passage        %d credits" % [run.credits,run.sellable_value(),run.rules["same zone fare"]],Rect2(490,457,580,132),29,DIM)
+	button("restart","New Game",Rect2(465,642,265,60),new_game)
+	button("menu","Main Menu",Rect2(796,642,265,60),func(): suspended = "over"; show_screen("menu"))
+
+func take_picture():
+	for i in 120:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var frame := get_viewport().get_texture().get_image()
+	var result := ERR_CANT_CREATE if frame == null else frame.save_png(shot_path)
+	get_tree().quit(0 if result == OK else 1)
+

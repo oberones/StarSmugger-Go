@@ -1,0 +1,10 @@
+[configuration]
+entry_symbol = "capture_focus_init"
+compatibility_minimum = "4.5"
+reloadable = false
+
+[libraries]
+macos = "res://native/libcapture_focus.dylib"
+linux.arm64 = "res://native/capture_arm64.so"
+linux.x86_64 = "res://native/capture_x64.so"
+windows.x86_64 = "res://native/capture_x64.dll"

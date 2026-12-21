@@ -1,0 +1,36 @@
+# Godot cache, local editor bundle, and exports
+/.godot/
+/.tools/
+/Build/*
+!/Build/.gdignore
+/*.pck
+/export_credentials.cfg
+
+# Unity caches and generated IDE projects
+/Library/
+/Temp/
+/Logs/
+/UserSettings/
+/obj/
+/MemoryCaptures/
+/Recordings/
+/*.csproj
+/*.sln
+/*.slnx
+
+# Local playthrough reports and scratch captures
+# Keep named screenshots used by the README and visual checks.
+/shots/*self-test.json
+/shots/*.voyage-*
+/shots/*.log
+/shots/now.png
+
+# Editor and operating system files
+/.idea/
+/.vs/
+*.user
+*.swp
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini

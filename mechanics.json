@@ -1,0 +1,590 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "name": "starting credits",
+      "group": "start",
+      "value": 500,
+      "source": "GameManager.cs StartNewGame (managed RVA 0x2ab0)",
+      "unit": "credits"
+    },
+    {
+      "name": "cargo capacity",
+      "group": "start",
+      "value": 30,
+      "source": "GameManager.cs StartNewGame (managed RVA 0x2ab0)",
+      "unit": "units"
+    },
+    {
+      "name": "starting cargo",
+      "group": "start",
+      "value": 0,
+      "source": "GameManager.cs StartNewGame (managed RVA 0x2ab0)",
+      "unit": "units"
+    },
+    {
+      "name": "same zone fare",
+      "group": "travel",
+      "value": 15,
+      "source": "GameManager.cs GetTravelCost (RVA 0x27cc)",
+      "unit": "credits"
+    },
+    {
+      "name": "adjacent zone fare",
+      "group": "travel",
+      "value": 17,
+      "source": "GameManager.cs GetTravelCost (RVA 0x27cc)",
+      "unit": "credits"
+    },
+    {
+      "name": "two zone fare",
+      "group": "travel",
+      "value": 38,
+      "source": "GameManager.cs GetTravelCost (RVA 0x27cc)",
+      "unit": "credits"
+    },
+    {
+      "name": "current port fare",
+      "group": "travel",
+      "value": 0,
+      "source": "GameManager.cs GetTravelCost (RVA 0x27cc)",
+      "unit": "credits"
+    },
+    {
+      "name": "same zone duration",
+      "group": "travel",
+      "value": 3,
+      "source": "Screens/TravelAnimationScreen.cs Refresh and Update (RVAs 0x8204 and 0x8408)",
+      "unit": "seconds"
+    },
+    {
+      "name": "adjacent zone duration",
+      "group": "travel",
+      "value": 7.5,
+      "source": "Screens/TravelAnimationScreen.cs Refresh and Update (RVAs 0x8204 and 0x8408)",
+      "unit": "seconds"
+    },
+    {
+      "name": "two zone duration",
+      "group": "travel",
+      "value": 12,
+      "source": "Screens/TravelAnimationScreen.cs Refresh and Update (RVAs 0x8204 and 0x8408)",
+      "unit": "seconds"
+    },
+    {
+      "name": "skip delay",
+      "group": "travel",
+      "value": 1,
+      "source": "Screens/TravelAnimationScreen.cs Refresh and Update (RVAs 0x8204 and 0x8408)",
+      "unit": "seconds"
+    },
+    {
+      "name": "ship frames",
+      "group": "travel",
+      "value": 6,
+      "source": "Screens/TravelAnimationScreen.cs LoadContent"
+    },
+    {
+      "name": "ship animation rate",
+      "group": "travel",
+      "value": 8,
+      "source": "Screens/TravelAnimationScreen.cs LoadContent",
+      "unit": "FPS"
+    },
+    {
+      "name": "ship speed",
+      "group": "travel",
+      "value": "(viewport width + 2 \u00d7 frame width) / travel duration",
+      "source": "Screens/TravelAnimationScreen.cs Refresh",
+      "unit": "pixels/second"
+    },
+    {
+      "name": "local goods",
+      "group": "market",
+      "value": 4,
+      "source": "GameManager.cs LoadGoodsForCurrentPort and UpdatePrices (RVAs 0x2c28 and 0x2eb8)"
+    },
+    {
+      "name": "imported goods",
+      "group": "market",
+      "value": 2,
+      "source": "GameManager.cs LoadGoodsForCurrentPort and UpdatePrices (RVAs 0x2c28 and 0x2eb8)"
+    },
+    {
+      "name": "market refresh jumps",
+      "group": "market",
+      "value": 4,
+      "source": "GameManager.cs LoadGoodsForCurrentPort and UpdatePrices (RVAs 0x2c28 and 0x2eb8)"
+    },
+    {
+      "name": "price variance",
+      "group": "market",
+      "value": 0.3,
+      "source": "GameManager.cs LoadGoodsForCurrentPort and UpdatePrices (RVAs 0x2c28 and 0x2eb8)"
+    },
+    {
+      "name": "minimum price",
+      "group": "market",
+      "value": 1,
+      "source": "GameManager.cs LoadGoodsForCurrentPort and UpdatePrices (RVAs 0x2c28 and 0x2eb8)"
+    },
+    {
+      "name": "Common Inner",
+      "group": "markup",
+      "value": 0,
+      "source": "GameManager.cs GetItemMarkup (RVA 0x281c)"
+    },
+    {
+      "name": "Common Outer",
+      "group": "markup",
+      "value": 0.5,
+      "source": "GameManager.cs GetItemMarkup (RVA 0x281c)"
+    },
+    {
+      "name": "Common Fringe",
+      "group": "markup",
+      "value": 2,
+      "source": "GameManager.cs GetItemMarkup (RVA 0x281c)"
+    },
+    {
+      "name": "MidTier Inner",
+      "group": "markup",
+      "value": 0.5,
+      "source": "GameManager.cs GetItemMarkup (RVA 0x281c)"
+    },
+    {
+      "name": "MidTier Outer",
+      "group": "markup",
+      "value": 0,
+      "source": "GameManager.cs GetItemMarkup (RVA 0x281c)"
+    },
+    {
+      "name": "MidTier Fringe",
+      "group": "markup",
+      "value": 1,
+      "source": "GameManager.cs GetItemMarkup (RVA 0x281c)"
+    },
+    {
+      "name": "Exotic Inner",
+      "group": "markup",
+      "value": 2,
+      "source": "GameManager.cs GetItemMarkup (RVA 0x281c)"
+    },
+    {
+      "name": "Exotic Outer",
+      "group": "markup",
+      "value": 0.5,
+      "source": "GameManager.cs GetItemMarkup (RVA 0x281c)"
+    },
+    {
+      "name": "Exotic Fringe",
+      "group": "markup",
+      "value": 0,
+      "source": "GameManager.cs GetItemMarkup (RVA 0x281c)"
+    },
+    {
+      "name": "Mercury Foundry Complex",
+      "group": "ports",
+      "value": "Inner",
+      "source": "Ports/PortsDatabase.cs"
+    },
+    {
+      "name": "Venus Sky Habitats",
+      "group": "ports",
+      "value": "Inner",
+      "source": "Ports/PortsDatabase.cs"
+    },
+    {
+      "name": "Luna Central Station",
+      "group": "ports",
+      "value": "Inner",
+      "source": "Ports/PortsDatabase.cs"
+    },
+    {
+      "name": "New Lagos, Mars",
+      "group": "ports",
+      "value": "Inner",
+      "source": "Ports/PortsDatabase.cs"
+    },
+    {
+      "name": "Ceres Free Port",
+      "group": "ports",
+      "value": "Outer",
+      "source": "Ports/PortsDatabase.cs"
+    },
+    {
+      "name": "Europa Ice Docks",
+      "group": "ports",
+      "value": "Outer",
+      "source": "Ports/PortsDatabase.cs"
+    },
+    {
+      "name": "Titan Outpost",
+      "group": "ports",
+      "value": "Outer",
+      "source": "Ports/PortsDatabase.cs"
+    },
+    {
+      "name": "Pluto Relic Vault",
+      "group": "ports",
+      "value": "Fringe",
+      "source": "Ports/PortsDatabase.cs"
+    },
+    {
+      "name": "Kuiper Flotilla",
+      "group": "ports",
+      "value": "Fringe",
+      "source": "Ports/PortsDatabase.cs"
+    },
+    {
+      "name": "Synthspice",
+      "group": "base prices",
+      "value": 40,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Reclaimed Alloys",
+      "group": "base prices",
+      "value": 30,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Stimpatches",
+      "group": "base prices",
+      "value": 55,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Holochips",
+      "group": "base prices",
+      "value": 25,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Plasteel Scraps",
+      "group": "base prices",
+      "value": 35,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Medigel",
+      "group": "base prices",
+      "value": 50,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Neurodust",
+      "group": "base prices",
+      "value": 150,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Void Silk",
+      "group": "base prices",
+      "value": 220,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Quantum Seeds",
+      "group": "base prices",
+      "value": 280,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Neural Implants",
+      "group": "base prices",
+      "value": 320,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Grav Crystals",
+      "group": "base prices",
+      "value": 200,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Biofoam",
+      "group": "base prices",
+      "value": 260,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Enceladite",
+      "group": "base prices",
+      "value": 800,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Cryobloom Spores",
+      "group": "base prices",
+      "value": 950,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Temporal Relics",
+      "group": "base prices",
+      "value": 1200,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Darkmatter Shards",
+      "group": "base prices",
+      "value": 1400,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Starlight Essence",
+      "group": "base prices",
+      "value": 1800,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "Aetherium Core",
+      "group": "base prices",
+      "value": 4000,
+      "source": "Items/ItemsDatabase.cs",
+      "unit": "credits"
+    },
+    {
+      "name": "arrival event chance",
+      "group": "events",
+      "value": 0.3,
+      "source": "GameManager.cs TriggerRandomEvent (RVA 0x2d90)"
+    },
+    {
+      "name": "event types",
+      "group": "events",
+      "value": 7,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Customs Shake-Down base minimum",
+      "group": "events",
+      "value": 25,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Customs Shake-Down base maximum",
+      "group": "events",
+      "value": 100,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Customs Shake-Down wealth minimum",
+      "group": "events",
+      "value": 0.05,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Customs Shake-Down wealth maximum",
+      "group": "events",
+      "value": 0.15,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Pirate Ambush base minimum",
+      "group": "events",
+      "value": 50,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Pirate Ambush base maximum",
+      "group": "events",
+      "value": 200,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Pirate Ambush wealth minimum",
+      "group": "events",
+      "value": 0.1,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Pirate Ambush wealth maximum",
+      "group": "events",
+      "value": 0.25,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Engine Malfunction base minimum",
+      "group": "events",
+      "value": 100,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Engine Malfunction base maximum",
+      "group": "events",
+      "value": 300,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Engine Malfunction wealth minimum",
+      "group": "events",
+      "value": 0.08,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Engine Malfunction wealth maximum",
+      "group": "events",
+      "value": 0.2,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Crew Mutiny base minimum",
+      "group": "events",
+      "value": 50,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Crew Mutiny base maximum",
+      "group": "events",
+      "value": 150,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Crew Mutiny wealth minimum",
+      "group": "events",
+      "value": 0.06,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Crew Mutiny wealth maximum",
+      "group": "events",
+      "value": 0.18,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Merchant Strike multiplier",
+      "group": "events",
+      "value": 2,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Market Glut divisor",
+      "group": "events",
+      "value": 2,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "Lost Cargo units",
+      "group": "events",
+      "value": 1,
+      "source": "Events/EventDatabase.cs"
+    },
+    {
+      "name": "initial quantity",
+      "group": "trade",
+      "value": 1,
+      "source": "UI/NumericInput.cs"
+    },
+    {
+      "name": "strike ratio",
+      "group": "trade",
+      "value": 2,
+      "source": "Screens/TradeScreen.cs GetPriceColor"
+    },
+    {
+      "name": "strike tolerance",
+      "group": "trade",
+      "value": 0.3,
+      "source": "Screens/TradeScreen.cs GetPriceColor"
+    },
+    {
+      "name": "glut ratio",
+      "group": "trade",
+      "value": 0.5,
+      "source": "Screens/TradeScreen.cs GetPriceColor"
+    },
+    {
+      "name": "glut tolerance",
+      "group": "trade",
+      "value": 0.2,
+      "source": "Screens/TradeScreen.cs GetPriceColor"
+    },
+    {
+      "name": "bargain ratio",
+      "group": "trade",
+      "value": 0.8,
+      "source": "Screens/TradeScreen.cs GetPriceColor"
+    },
+    {
+      "name": "expensive ratio",
+      "group": "trade",
+      "value": 1.3,
+      "source": "Screens/TradeScreen.cs GetPriceColor"
+    },
+    {
+      "name": "new game delay",
+      "group": "menu",
+      "value": 0.3,
+      "source": "Screens/MainMenuScreen.cs",
+      "unit": "seconds"
+    },
+    {
+      "name": "music gain",
+      "group": "audio",
+      "value": 1.0,
+      "source": "Audio/AudioManager.cs"
+    },
+    {
+      "name": "sfx gain",
+      "group": "audio",
+      "value": 0.5,
+      "source": "Audio/AudioManager.cs"
+    },
+    {
+      "name": "music fade rate",
+      "group": "audio",
+      "value": 0.5,
+      "source": "Audio/AudioManager.cs"
+    },
+    {
+      "name": "menu or resume",
+      "group": "controls",
+      "value": "Escape",
+      "source": "Game1.cs"
+    },
+    {
+      "name": "choose and trade",
+      "group": "controls",
+      "value": "Left mouse click",
+      "source": "Screens/TradeScreen.cs"
+    },
+    {
+      "name": "skip travel",
+      "group": "controls",
+      "value": "Space or Enter",
+      "source": "Screens/TravelAnimationScreen.cs"
+    },
+    {
+      "name": "restart when stranded",
+      "group": "controls",
+      "value": "Enter",
+      "source": "Screens/GameOverScreen.cs"
+    },
+    {
+      "name": "stranding threshold",
+      "group": "rules",
+      "value": 15,
+      "source": "GameManager.cs CheckForGameOver (RVA 0x2638)",
+      "unit": "credits"
+    }
+  ]
+}

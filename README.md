@@ -1,0 +1,58 @@
+# Star Smuggler
+
+You’ve got **500 credits**, **30 empty cargo slots**, and a ship docked somewhere in the Inner zone. How much of your cash would you bet on finding a buyer for a hold full of Synthspice?
+
+Star Smuggler is an open-ended space trading game. Build your fortune across the Inner, Outer, and Fringe zones, and keep enough cash for the next jump.
+
+![The view from port in Star Smuggler](shots/port.png)
+
+## Your first voyage
+
+On your Mac, open the **Build** folder, double-click **Game.app**, and choose **New Game**.
+
+1. **Visit Trader** to see six goods. Use **−** and **+** to set the quantity, then choose **Buy**. The price shown is for one unit. Each unit takes one cargo slot.
+2. Choose **Done** to save and board your ship. To check fares before buying, choose **Return to Ship** from the port instead.
+3. Browse ports with **Prev.** and **Next**. Pick a destination and choose **Travel**. Your ship flies automatically.
+4. On arrival, check **Recent Event** for news, then **Visit Trader**. If the trader lists your cargo, choose a quantity and **Sell**.
+
+**Traders only buy what they list.** If nobody wants your cargo here, you’ll need enough cash to try another port.
+
+## Making a profit
+
+Common goods such as Reclaimed Alloys tend to fetch more on the Fringe. Exotic goods tend to fetch more in the Inner zone. Each arrival brings a fresh selection of goods, and prices across all ports reset every fourth jump.
+
+![Trader screen with unit prices, cargo counts, and quantity controls](shots/trader.png)
+
+Remember to subtract the fare. If you buy five units at 30 credits each and sell them at 40, you make 50 credits before travel. A 38-credit jump leaves just **12 credits in profit**.
+
+| Route | Fare |
+| --- | ---: |
+| Within one zone | 15 credits |
+| Inner ↔ Outer or Outer ↔ Fringe | 17 credits |
+| Inner ↔ Fringe | 38 credits |
+
+You pay on arrival. Fuel is included, so **Refuel Ship** stays disabled. Pirates, customs fees, and lost cargo can spoil a profitable run. If your cash plus the value of cargo you can sell locally falls below **15 credits**, you’re stranded and the voyage ends.
+
+## Controls
+
+Click the on-screen buttons or use the keyboard.
+
+| Key | Action |
+| --- | --- |
+| Tab / Shift+Tab | Move focus forward or backward |
+| Enter | Activate the selected button |
+| ← / → | Browse destinations |
+| Space or Enter | Skip the flight after the first second |
+| Esc | Open the menu or resume your voyage |
+
+## Saving and resuming
+
+The game uses **one save slot**. Choosing **Done** at the trader or arriving at a port updates it. A new voyage replaces your previous save the first time you save or autosave.
+
+Press **Esc** and choose **Save Game** to save manually. Saving in flight keeps your departure port and pre-flight balance. Choose **Load Game** to continue from the last save.
+
+If you have no save in this version, **Load Game** can import an original MonoGame save. Your first port gets fresh listings. Your next save leaves the original file untouched.
+
+## Private use
+
+This copy includes original game files for the owner’s use on their own computer. Do not share or publish it. See [Credits](CREDITS.md) for asset details.

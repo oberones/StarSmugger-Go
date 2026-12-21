@@ -1,0 +1,168 @@
+{
+  "items": {
+    "synthspice": {
+      "name": "Synthspice",
+      "description": "Mass-produced mood enhancer popular in clubs.",
+      "rarity": 0,
+      "base": 40
+    },
+    "alloy": {
+      "name": "Reclaimed Alloys",
+      "description": "Scrap metal salvaged from derelict ships.",
+      "rarity": 0,
+      "base": 30
+    },
+    "stimpatches": {
+      "name": "Stimpatches",
+      "description": "Performance-enhancing dermal patches.",
+      "rarity": 0,
+      "base": 55
+    },
+    "holochips": {
+      "name": "Holochips",
+      "description": "Cheap holographic entertainment modules.",
+      "rarity": 0,
+      "base": 25
+    },
+    "plasteel_scraps": {
+      "name": "Plasteel Scraps",
+      "description": "Lightweight and durable construction material.",
+      "rarity": 0,
+      "base": 35
+    },
+    "medigel": {
+      "name": "Medigel",
+      "description": "Basic medical gel for treating minor injuries.",
+      "rarity": 0,
+      "base": 50
+    },
+    "neurodust": {
+      "name": "Neurodust",
+      "description": "Hallucinogenic powder with precognition effects.",
+      "rarity": 1,
+      "base": 150
+    },
+    "void_silk": {
+      "name": "Void Silk",
+      "description": "Luxury zero-G fabric harvested from orbital spiders.",
+      "rarity": 1,
+      "base": 220
+    },
+    "quantum_seeds": {
+      "name": "Quantum Seeds",
+      "description": "Encrypted gene seeds for forbidden crops.",
+      "rarity": 1,
+      "base": 280
+    },
+    "neural_implants": {
+      "name": "Neural Implants",
+      "description": "Black-market dream recorders and enhancers.",
+      "rarity": 1,
+      "base": 320
+    },
+    "grav_crystals": {
+      "name": "Grav Crystals",
+      "description": "Crystals used in advanced anti-gravity tech.",
+      "rarity": 1,
+      "base": 200
+    },
+    "biofoam": {
+      "name": "Biofoam",
+      "description": "Advanced healing foam for emergency surgeries.",
+      "rarity": 1,
+      "base": 260
+    },
+    "enceladite": {
+      "name": "Enceladite",
+      "description": "Highly unstable energy ore from Enceladus.",
+      "rarity": 2,
+      "base": 800
+    },
+    "cryobloom_spores": {
+      "name": "Cryobloom Spores",
+      "description": "Bioluminescent Europa spores with medicinal uses.",
+      "rarity": 2,
+      "base": 950
+    },
+    "temporal_relics": {
+      "name": "Temporal Relics",
+      "description": "Artifacts with rumored time-warping properties.",
+      "rarity": 2,
+      "base": 1200
+    },
+    "darkmatter_shards": {
+      "name": "Darkmatter Shards",
+      "description": "Fragments of condensed dark matter with unusual properties.",
+      "rarity": 2,
+      "base": 1400
+    },
+    "starlight_essence": {
+      "name": "Starlight Essence",
+      "description": "Rare liquid light extracted from dying micro-stars.",
+      "rarity": 2,
+      "base": 1800
+    },
+    "aetherium_core": {
+      "name": "Aetherium Core",
+      "description": "Energy core rumored to power ancient alien tech.",
+      "rarity": 2,
+      "base": 4000
+    }
+  },
+  "ports": [
+    {
+      "id": "mercury",
+      "name": "Mercury Foundry Complex",
+      "description": "Blistering factories melt metal near the sun.",
+      "zone": 0
+    },
+    {
+      "id": "venus",
+      "name": "Venus Sky Habitats",
+      "description": "Floating cities hover above acid clouds.",
+      "zone": 0
+    },
+    {
+      "id": "luna",
+      "name": "Luna Central Station",
+      "description": "The heart of the Sol system, bustling with trade.",
+      "zone": 0
+    },
+    {
+      "id": "mars",
+      "name": "New Lagos, Mars",
+      "description": "Martian frontier full of miners and misfits.",
+      "zone": 0
+    },
+    {
+      "id": "ceres",
+      "name": "Ceres Free Port",
+      "description": "Neutral ground for traders and asteroid miners.",
+      "zone": 1
+    },
+    {
+      "id": "europa",
+      "name": "Europa Ice Docks",
+      "description": "Subsurface ocean labs and illicit biotrade.",
+      "zone": 1
+    },
+    {
+      "id": "titan",
+      "name": "Titan Outpost",
+      "description": "Foggy noir smuggler den under the massive eye of Saturn.",
+      "zone": 1
+    },
+    {
+      "id": "pluto",
+      "name": "Pluto Relic Vault",
+      "description": "Forbidden site of ancient tech discoveries.",
+      "zone": 2
+    },
+    {
+      "id": "kuiper",
+      "name": "Kuiper Flotilla",
+      "description": "Nomadic pirate fleet beyond Neptune.",
+      "zone": 2
+    }
+  ]
+}
