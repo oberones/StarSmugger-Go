@@ -63,4 +63,3 @@ Press **Esc** and choose **Save Game** to save manually. Saving in flight keeps 
 
 If you have no save in this version, **Load Game** can import an original MonoGame save. Your first port gets fresh listings. Your next save leaves the original file untouched.
 
-See [Credits](CREDITS.md) for the original assets and font license.

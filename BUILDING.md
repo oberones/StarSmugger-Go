@@ -22,12 +22,12 @@ The screenshot uses the real rendered viewport after 120 frames. The flight chec
 
 The [GitHub Actions workflow](.github/workflows/release.yml) runs the headless economy and save tests on pull requests. Only a pushed version tag starts packaging. A branch push alone does nothing.
 
-Start on an up-to-date, clean `main` with the workflow committed. The baseline is `1.0.0`. With Commitizen 4 installed, run the following for a patch release.
+Before the first release, push the workflow to `main` and confirm that **Test and release Star Smuggler** appears in GitHub Actions. Start from a clean, up-to-date `main`. With Commitizen 4 installed, run the following for a patch release.
 
 ```sh
 cz bump --increment PATCH
 git show --stat HEAD
-git push --atomic origin HEAD:main "refs/tags/v$(cz version --project)"
+git push origin HEAD:main && git push origin "refs/tags/v$(cz version --project)"
 ```
 
 On the first bump, confirm that there is no earlier tag if prompted. Commitizen updates `.cz.toml`, `project.godot`, both macOS version fields in `export_presets.cfg`, and the changelog. It commits and tags the result. Use `MINOR` or `MAJOR` for larger changes. A tag such as `v1.1.0-rc.1` creates a prerelease. Native version fields use the numeric part.
