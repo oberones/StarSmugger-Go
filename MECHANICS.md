@@ -17,7 +17,8 @@ The native Mac entry point at 0x100009360 starts .NET. The game methods below us
 | travel | skip delay | 1 | Screens/TravelAnimationScreen.cs Refresh and Update (RVAs 0x8204 and 0x8408) |
 | travel | ship frames | 6 | Screens/TravelAnimationScreen.cs LoadContent |
 | travel | ship animation rate | 8 | Screens/TravelAnimationScreen.cs LoadContent |
-| travel | ship speed | (viewport width + 2 × frame width) / travel duration | Screens/TravelAnimationScreen.cs Refresh |
+| travel | average ship speed during crossing | (viewport width + 2 × frame width) / travel duration | Screens/TravelAnimationScreen.cs Refresh |
+| travel | visible crossing | 80% linear progress + 20% smoothstep, preserving exit and arrival times | scripts/bridge.gd |
 | market | local goods | 4 | GameManager.cs LoadGoodsForCurrentPort and UpdatePrices (RVAs 0x2c28 and 0x2eb8) |
 | market | imported goods | 2 | GameManager.cs LoadGoodsForCurrentPort and UpdatePrices (RVAs 0x2c28 and 0x2eb8) |
 | market | market refresh jumps | 4 | GameManager.cs LoadGoodsForCurrentPort and UpdatePrices (RVAs 0x2c28 and 0x2eb8) |

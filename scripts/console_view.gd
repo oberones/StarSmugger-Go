@@ -67,6 +67,52 @@ func panel(box: Rect2, tint := Color("#081524eb")):
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place(node, box)
 
+func trade_control_strip():
+	# Cover the painted hardware below the glass with a recessed metal plate.
+	var plate := Rect2(171,792,1194,118)
+	panel(plate.grow(3), Color("#505e79"))
+	panel(plate, Color("#080b18"))
+	panel(plate.grow(-6), Color("#1d253b"))
+	panel(plate.grow(-10), Color("#303b54"))
+	for x in [193,1333]:
+		for y in [811,881]:
+			panel(Rect2(x,y,10,12), Color("#52607a"))
+			panel(Rect2(x,y,10,9), Color("#101525"))
+	var readout := Rect2(215,809,811,84)
+	panel(readout.grow(3), Color("#47546c"))
+	panel(readout, Color("#080b18"))
+	panel(readout.grow(-5), Color("#041d27"))
+
+const TRAVEL_READOUT := Rect2(405,755,473,148)
+
+func teal_plate(plate: Rect2):
+	panel(plate.grow(3), Color("#486466"))
+	panel(plate, Color("#080f16"))
+	panel(plate.grow(-6), Color("#14262d"))
+	panel(plate.grow(-10), Color("#284148"))
+
+func distress_terminal():
+	teal_plate(Rect2(64,58,600,520))
+	var display := Rect2(86,80,556,306)
+	panel(display.grow(3), Color("#466063"))
+	panel(display, Color("#070e16"))
+	panel(display.grow(-5), Color("#071c23"))
+	panel(Rect2(114,222,500,2), Color("#284148"))
+
+func menu_console(paused: bool):
+	var plate := Rect2(732,356,352,329)
+	if paused:
+		plate = plate.grow_side(SIDE_TOP, 73)
+	teal_plate(plate)
+	panel(plate.grow(-15), Color("#466063"))
+	panel(plate.grow(-18), Color("#071c23"))
+
+func travel_control_panel():
+	teal_plate(Rect2(388,738,760,182))
+	panel(TRAVEL_READOUT.grow(3), Color("#466063"))
+	panel(TRAVEL_READOUT, Color("#070e16"))
+	panel(TRAVEL_READOUT.grow(-5), Color("#071c23"))
+
 func button(id: String, title: String, box: Rect2, callback: Callable, enabled := true, plain := false, pt := 25, hint := "") -> Button:
 	var node := Button.new()
 	node.text = title

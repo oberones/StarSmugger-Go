@@ -3,6 +3,9 @@ extends "res://scripts/console_view.gd"
 const Voyage = preload("res://scripts/voyage.gd")
 const Sound = preload("res://scripts/audio.gd")
 const MENU_LAYOUT = "res://content/UI/MenuLayouts/main-menu.json"
+# Horizontal correction for the hull in each cell of shipAnimation.png.
+const SHIP_HULL_OFFSETS = [0, 0, 2, 4, 6, 8]
+const FLIGHT_EASING := 0.20
 
 var run := Voyage.new()
 var sound := Sound.new()
@@ -63,7 +66,9 @@ func _input(event):
 			if screen == "menu" and suspended.is_empty():
 				return
 			get_viewport().set_input_as_handled()
-			if screen == "menu":
+			if screen == "over":
+				leave_game_over()
+			elif screen == "menu":
 				resume()
 			else:
 				suspended = screen
@@ -72,9 +77,6 @@ func _input(event):
 			if screen == "flight" and elapsed > run.rules["skip delay"]:
 				get_viewport().set_input_as_handled()
 				land()
-			elif screen == "over" and event.keycode != KEY_SPACE:
-				get_viewport().set_input_as_handled()
-				new_game()
 		KEY_LEFT, KEY_RIGHT:
 			if screen == "travel":
 				get_viewport().set_input_as_handled()
@@ -100,6 +102,13 @@ func resume():
 
 func draw_menu():
 	picture(menu.BackgroundAsset, FULL)
+	var paused := not suspended.is_empty()
+	menu_console(paused)
+	if paused:
+		var return_button := button("resume", "Resume Voyage", Rect2(756,305,304,66), resume, true, false, 32)
+		return_button.add_theme_color_override("font_color", GREEN)
+		return_button.add_theme_color_override("font_focus_color", GREEN)
+		return_button.add_theme_color_override("font_hover_color", GREEN)
 	var actions := {"NewGame":new_game,"LoadGame":load_game,"SaveGame":manual_save,"Quit":get_tree().quit}
 	for entry in menu.Elements:
 		var box := Rect2(entry.X, entry.Y, entry.Width, entry.Height)
@@ -116,14 +125,10 @@ func draw_menu():
 			enabled = FileAccess.file_exists(run.save_path) or run.legacy_available()
 			tip = "" if enabled else "A saved voyage will appear here."
 		if entry.Action == "SaveGame":
-			enabled = run.port >= 0 and suspended != "over" and not run.stranded()
+			enabled = run.port >= 0 and not run.stranded()
 			tip = "" if enabled else "Start a voyage to save it."
-		box.position.x -= 50
-		box.size.x += 100
-		var choice := button(entry.Action, entry.Label, box, actions[entry.Action], enabled, true, 44, tip)
-		choice.add_theme_font_override("font", menu_font)
-	if not suspended.is_empty():
-		button("resume", "Resume voyage", Rect2(642,804,316,52), resume, true, true, 35)
+		button(entry.Action, entry.Label, box, actions[entry.Action], enabled, false, 32, tip)
+	buttons["resume" if paused else "NewGame"].grab_focus()
 	if not message.is_empty():
 		notice(message)
 
@@ -179,15 +184,17 @@ func draw_port():
 		caption(run.report, Rect2(478,429,578,92), 24, INK, false, true)
 	var hud := caption(status_text(), Rect2(478,534,580,45), 26, GREEN)
 	hud.name = "HoldReadout"
+	var action_boxes: Array[Rect2] = []
 	for i in 3:
-		var x := 438+i*230
+		var center_x := FULL.get_center().x + (i - 1) * 294
+		action_boxes.append(Rect2(center_x - 132, 914, 264, 60))
 		var icon := ["iconTrade","iconShip","iconFuel"][i] as String
-		var img := picture("UI/"+icon, Rect2(x,782,200,122))
+		var img := picture("UI/"+icon, Rect2(center_x - 100,782,200,122))
 		if i == 2:
 			img.modulate = Color("#9babb4")
-	button("market","Visit Trader",Rect2(438,914,200,60),open_market)
-	button("ship","Return to Ship",Rect2(668,914,200,60),open_routes)
-	button("fuel","Refuel Ship",Rect2(898,914,200,60),func(): pass,false,false,25,"Fuel is included in the travel fare.")
+	button("market","Visit Trader",action_boxes[0],open_market)
+	button("ship","Return to Ship",action_boxes[1],open_routes)
+	button("fuel","Refuel Ship",action_boxes[2],func(): pass,false,false,25,"Fuel is included in the travel fare.")
 
 func open_market():
 	quantities.clear()
@@ -228,9 +235,10 @@ func draw_trade():
 	for i in run.stock.size():
 		draw_listing(run.stock[i], 282+i*76)
 	var feedback := "Choose a quantity to buy or sell." if message.is_empty() else message
-	caption(feedback, Rect2(232,741,1068,38),23,GREEN)
-	button("back","Back",Rect2(1080,812,115,53),func(): show_screen("port"))
-	button("done","Done",Rect2(1204,812,115,53),done_trading)
+	trade_control_strip()
+	caption(feedback, Rect2(232,816,777,70),23,GREEN,false,true).name = "TradeFeedback"
+	button("back","Back",Rect2(1043,819,116,64),func(): show_screen("port"))
+	button("done","Done",Rect2(1175,819,116,64),done_trading)
 
 func draw_listing(id: String, y: int):
 	var item: Dictionary = run.items[id]
@@ -277,23 +285,26 @@ func draw_travel():
 	picture("Ports/%sPreview" % p.id,Rect2(387,137,740,551))
 	picture("UI/terminalTransparent",Rect2(318,60,900,904))
 	var cost := run.fare(destination)
-	panel(Rect2(419,749,505,101),Color("#0c1c23f2"))
-	caption(p.name,Rect2(430,755,520,52),32,CYAN)
+	travel_control_panel()
 	var info := "%s zone    Fare %d credits" % [run.ZONES[int(p.zone)],cost]
 	if cost == 0:
 		info = "Currently docked here"
-	elif run.credits < cost:
-		info += "  •  Insufficient credits"
-	caption(info,Rect2(430,810,540,35),22,AMBER)
-	button("prev","Prev.",Rect2(936,728,102,52),select_destination.bind(-1),destination>0)
-	button("next","Next",Rect2(1043,728,102,52),select_destination.bind(1),destination<run.ports.size()-1)
-	button("depart","Travel",Rect2(969,790,153,55),depart,cost>0 and cost<=run.credits)
-	button("back","Back",Rect2(427,865,115,45),func(): show_screen("port"))
-	caption("%d credits aboard" % run.credits,Rect2(570,865,335,45),22,DIM)
+	var warning := cost > 0 and run.credits < cost
+	var y := 761 if warning else 770
+	caption(p.name,Rect2(423,y,437,40),30,CYAN)
+	caption(info,Rect2(423,y+40,437,30),22,AMBER)
+	caption("%d credits aboard" % run.credits,Rect2(423,y+70,437,30),22,INK)
+	if warning:
+		caption("Insufficient credits",Rect2(423,y+100,437,30),22,Color("#ff8e80"))
+	button("prev","Prev.",Rect2(891,762,114,60),select_destination.bind(-1),destination>0)
+	button("next","Next",Rect2(1017,762,114,60),select_destination.bind(1),destination<run.ports.size()-1)
+	button("back","Back",Rect2(891,836,114,60),func(): show_screen("port"))
+	button("depart","Travel",Rect2(1017,836,114,60),depart,cost>0 and cost<=run.credits)
 
 func select_destination(direction: int):
 	destination = clampi(destination+direction,0,run.ports.size()-1)
-	draw_again("next" if direction>0 else "prev")
+	var focus_next := destination == 0 or (direction > 0 and destination < run.ports.size()-1)
+	draw_again("next" if focus_next else "prev")
 
 func depart():
 	var cost := run.fare(destination)
@@ -316,10 +327,18 @@ func draw_flight():
 	skip = button("skip","Press SPACE or ENTER to skip",Rect2(520,912,496,51),land,true,true,25)
 	skip.visible = elapsed > run.rules["skip delay"]
 
+func flight_progress(t: float) -> float:
+	return lerpf(t, smoothstep(0.0, 1.0, t), FLIGHT_EASING)
+
 func update_ship():
 	var width := float(ship.texture.get_width()) / ship.hframes
-	ship.position = Vector2(-width+(1536+2*width)*elapsed/run.duration(destination),(1024-ship.texture.get_height())/2.0)
+	# Ease the visible crossing, preserving the original offscreen delay before landing.
+	var crossing := FULL.size.x + width
+	var visible_time := run.duration(destination) * crossing / (crossing + width)
+	var progress := flight_progress(clampf(elapsed / visible_time, 0.0, 1.0))
+	ship.position = Vector2(-width + crossing * progress, (FULL.size.y - ship.texture.get_height()) / 2.0)
 	ship.frame = floori(elapsed*float(run.rules["ship animation rate"])) % ship.hframes
+	ship.offset.x = SHIP_HULL_OFFSETS[ship.frame]
 
 func _process(delta):
 	if screen != "flight":
@@ -340,14 +359,26 @@ func land():
 	if not saved:
 		notice("Autosave failed. You can try Save Game from the menu.")
 
+func leave_game_over():
+	suspended = ""
+	message = ""
+	show_screen("menu")
+
 func draw_over():
 	picture("Screens/gameover_broke",FULL)
-	panel(Rect2(386,245,764,517))
-	caption("Game Over",Rect2(421,281,694,84),68,Color("#ff796e"),true)
-	caption("Stranded at "+str(run.ports[run.port].name),Rect2(439,386,658,64),35,INK,true,true)
-	caption("%d credits aboard\nSellable cargo value    %d credits\nCheapest passage        %d credits" % [run.credits,run.sellable_value(),run.rules["same zone fare"]],Rect2(490,457,580,132),29,DIM)
-	button("restart","New Game",Rect2(465,642,265,60),new_game)
-	button("menu","Main Menu",Rect2(796,642,265,60),func(): suspended = "over"; show_screen("menu"))
+	distress_terminal()
+	caption("GAME OVER",Rect2(100,90,528,76),62,Color("#ff796e"),true)
+	caption("Stranded at "+str(run.ports[run.port].name),Rect2(100,169,528,43),28,CYAN,true)
+	var labels := ["Credits aboard", "Sellable cargo value", "Cheapest passage"]
+	var values := [run.credits, run.sellable_value(), run.rules["same zone fare"]]
+	for i in labels.size():
+		var y := 238 + i*43
+		caption(labels[i],Rect2(114,y,318,40),26,INK)
+		var amount := caption("%d credits" % values[i],Rect2(438,y,176,40),26,AMBER)
+		amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var restart := button("restart","New Game",Rect2(201,405,326,68),new_game,true,false,32)
+	button("menu","Main Menu",Rect2(201,483,326,68),leave_game_over,true,false,32)
+	restart.grab_focus()
 
 func take_picture():
 	for i in 120:
