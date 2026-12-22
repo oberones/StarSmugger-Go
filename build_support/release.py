@@ -195,6 +195,8 @@ def main(work, ref):
     destination = ROOT / "Build/releases"
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copy2(output, destination)
+    if sys.platform == "win32":
+        shutil.make_archive(str(destination / f"{prefix}-Windows-x64-Portable"), "zip", game.parent)
 
 
 if __name__ == "__main__":

@@ -63,7 +63,7 @@ jobs:
         run: |
           tag="$GITHUB_REF_NAME"
           prefix="dist/StarSmuggler-$tag"
-          assets=("$prefix-macOS-universal.dmg" "$prefix-Windows-x64-Setup.exe" "$prefix-Linux-x64.AppImage")
+          assets=("$prefix-macOS-universal.dmg" "$prefix-Windows-x64-Setup.exe" "$prefix-Windows-x64-Portable.zip" "$prefix-Linux-x64.AppImage")
           for asset in "${assets[@]}"; do
             test -s "$asset"
           done
@@ -72,3 +72,15 @@ jobs:
             flags+=(--prerelease --latest=false)
           fi
           gh release create "$tag" "${flags[@]}" "${assets[@]}"
+
+  launcher:
+    needs: publish
+    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: MalevolentGods/mg-catalog@26ade9e514ef3d4e51d16bf9a9f63c020c0b0584
+        with:
+          token: ${{ github.token }}
+          signing-key: ${{ secrets.MG_PREVIEW_SIGNING_KEY }}
