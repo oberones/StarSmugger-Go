@@ -15,6 +15,9 @@ var screen := "menu"
 var suspended := ""
 var quantities := {}
 var destination := 0
+var trip
+var skipped := false
+var presented := false
 var elapsed := 0.0
 var ship: Sprite2D
 var skip: Button
@@ -59,6 +62,12 @@ func clicked():
 		sound.fx.play()
 
 func _input(event):
+	if event is InputEventKey and event.echo and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+		get_viewport().set_input_as_handled()
+		return
+	if screen == "encounter" and event is InputEventMouseButton and event.double_click:
+		get_viewport().set_input_as_handled()
+		return
 	if busy or not event is InputEventKey or not event.pressed or event.echo:
 		return
 	match event.keycode:
@@ -76,7 +85,7 @@ func _input(event):
 		KEY_SPACE, KEY_ENTER, KEY_KP_ENTER:
 			if screen == "flight" and elapsed > run.rules["skip delay"]:
 				get_viewport().set_input_as_handled()
-				land()
+				skip_flight()
 		KEY_LEFT, KEY_RIGHT:
 			if screen == "travel":
 				get_viewport().set_input_as_handled()
@@ -91,6 +100,12 @@ func show_screen(next: String):
 		"trade": draw_trade()
 		"travel": draw_travel()
 		"flight": draw_flight()
+		"encounter":
+			if trip.in_transit():
+				picture("Screens/travelBackground", FULL)
+			else:
+				picture("Ports/"+str(run.ports[destination].id), FULL)
+			draw_encounter(trip, choose_response, continue_trip)
 		"over": draw_over()
 	sound.theme_song("singularity" if screen == "menu" else "world_default")
 
@@ -125,8 +140,8 @@ func draw_menu():
 			enabled = FileAccess.file_exists(run.save_path) or run.legacy_available()
 			tip = "" if enabled else "A saved voyage will appear here."
 		if entry.Action == "SaveGame":
-			enabled = run.port >= 0 and not run.stranded()
-			tip = "" if enabled else "Start a voyage to save it."
+			enabled = trip == null and run.port >= 0 and not run.stranded()
+			tip = "" if enabled else "Save between journeys at a port."
 		button(entry.Action, entry.Label, box, actions[entry.Action], enabled, false, 32, tip)
 	buttons["resume" if paused else "NewGame"].grab_focus()
 	if not message.is_empty():
@@ -137,6 +152,7 @@ func new_game():
 		return
 	busy = true
 	await get_tree().create_timer(float(run.rules["new game delay"])).timeout
+	trip = null
 	run.start()
 	suspended = ""
 	message = ""
@@ -144,7 +160,7 @@ func new_game():
 	show_screen("port")
 
 func manual_save():
-	if run.port < 0 or run.stranded():
+	if trip != null or run.port < 0 or run.stranded():
 		return
 	var target := "travel" if suspended == "travel" else "port"
 	message = "Voyage saved." if run.save(target) else "Save failed. Check available disk space."
@@ -160,6 +176,7 @@ func load_game():
 		return
 	message = ""
 	suspended = ""
+	trip = null
 	if loaded == "travel":
 		open_routes()
 	else:
@@ -310,6 +327,11 @@ func depart():
 	var cost := run.fare(destination)
 	if cost == 0 or cost>run.credits:
 		return
+	trip = run.prepare_trip(destination)
+	if trip == null:
+		return
+	skipped = false
+	presented = false
 	elapsed = 0
 	show_screen("flight")
 
@@ -324,17 +346,21 @@ func draw_flight():
 	var route := "Traveling from %s to %s..." % [run.ports[run.port].name,run.ports[destination].name]
 	panel(Rect2(148,840,1240,58),Color("#07121bc9"))
 	caption(route,Rect2(155,842,1226,52),28,Color.WHITE,true)
-	skip = button("skip","Press SPACE or ENTER to skip",Rect2(520,912,496,51),land,true,true,25)
+	skip = button("skip","Press SPACE or ENTER to skip",Rect2(520,912,496,51),skip_flight,true,true,25)
 	skip.visible = elapsed > run.rules["skip delay"]
 
 func flight_progress(t: float) -> float:
 	return lerpf(t, smoothstep(0.0, 1.0, t), FLIGHT_EASING)
 
+func crossing_time() -> float:
+	var width := float(ship.texture.get_width()) / ship.hframes
+	return run.duration(destination) * (FULL.size.x + width) / (FULL.size.x + 2 * width)
+
 func update_ship():
 	var width := float(ship.texture.get_width()) / ship.hframes
 	# Ease the visible crossing, preserving the original offscreen delay before landing.
 	var crossing := FULL.size.x + width
-	var visible_time := run.duration(destination) * crossing / (crossing + width)
+	var visible_time := crossing_time()
 	var progress := flight_progress(clampf(elapsed / visible_time, 0.0, 1.0))
 	ship.position = Vector2(-width + crossing * progress, (FULL.size.y - ship.texture.get_height()) / 2.0)
 	ship.frame = floori(elapsed*float(run.rules["ship animation rate"])) % ship.hframes
@@ -347,15 +373,48 @@ func _process(delta):
 	update_ship()
 	skip.visible = elapsed > run.rules["skip delay"]
 	skip.modulate.a = clampf((elapsed-float(run.rules["skip delay"]))*2.0,0.0,1.0)
-	if elapsed >= run.duration(destination):
+	if not presented and trip.in_transit() and elapsed >= crossing_time() * 0.5:
+		present_encounter()
+	elif elapsed >= run.duration(destination):
+		land()
+
+func skip_flight():
+	if screen != "flight":
+		return
+	skipped = true
+	land()
+
+func present_encounter():
+	presented = true
+	show_screen("encounter")
+
+func choose_response(risk: bool):
+	if screen == "encounter" and not trip.offer.is_empty():
+		trip.resolve(risk)
+		show_screen("encounter")
+
+func continue_trip():
+	if screen != "encounter" or not trip.offer.is_empty():
+		return
+	if trip.in_transit() and not skipped:
+		show_screen("flight")
+	else:
 		land()
 
 func land():
-	if screen != "flight" or not run.arrive(destination):
+	if trip == null:
 		return
+	if not presented and not trip.news.is_empty():
+		present_encounter()
+		return
+	if not run.commit_trip(trip):
+		return
+	trip = null
 	var next := "over" if run.stranded() else "port"
 	var saved := run.save(next)
 	show_screen(next)
+	if next == "port" and presented:
+		buttons.market.grab_focus()
 	if not saved:
 		notice("Autosave failed. You can try Save Game from the menu.")
 

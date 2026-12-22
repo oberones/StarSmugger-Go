@@ -37,7 +37,7 @@ func measure_routes_and_stock(run):
 		trip.start()
 		trip.port = run.port
 		var before: int = trip.credits
-		if trip.arrive(to) and trip.news.is_empty():
+		if trip.commit_trip(trip.prepare_trip(to)) and trip.news.is_empty():
 			measure("travel",fare_names[distance],before - trip.credits,"credits")
 			measured[distance] = true
 
@@ -219,7 +219,9 @@ func fly(bridge, path: String):
 	var to: int = game.destination
 	var fare: int = run.fare(to)
 	var before: int = run.credits
+	run.rules["arrival event chance"] = 0.0
 	tap("depart")
+	run.rules["arrival event chance"] = 0.3
 	if game.screen != "flight":
 		record("move",false,"Travel did not depart.")
 		finish()
@@ -285,5 +287,93 @@ func fly(bridge, path: String):
 	key(KEY_ENTER)
 	await get_tree().create_timer(0.48).timeout
 	record("restart",stranded_screen and game.screen=="port" and run.credits==500,"Loaded a stranded voyage and pressed Enter to begin a new one.")
+	await check_encounters()
 	finish()
 
+
+func check_encounters():
+	var run = game.run
+	for title in run.EVENTS:
+		var normal := []
+		for skip in [false,true]:
+			run.rng.seed = 42
+			run.start()
+			run.credits = 2000
+			run.cargo = {"medigel":1}
+			game.destination = (run.port + 1) % run.ports.size()
+			var origin: int = run.port
+			# Find a repeatable trip without changing the live odds or committing a preview.
+			for seed_value in 512:
+				run.rng.seed = seed_value
+				if run.prepare_trip(game.destination).news == title:
+					break
+			game.depart()
+			var trip = game.trip
+			record(str(title)+" roll",trip.news==title,"Departure reproduces the preview.")
+			if skip:
+				game.elapsed = float(run.rules["skip delay"]) + 0.01
+				game._process(0.0)
+				if trip.in_transit():
+					key(KEY_SPACE)
+				else:
+					tap("skip")
+			else:
+				game._process(game.crossing_time() * 0.51)
+				if not trip.in_transit():
+					record(title+" timing",game.screen=="flight","Arrival waits for docking.")
+					game._process(run.duration(game.destination))
+			var label := str(title) + (" skipped" if skip else " normal")
+			var art = game.surface.get_node_or_null("EncounterArt")
+			var paused: float = game.elapsed
+			game._process(0.1)
+			record(label,game.screen=="encounter" and art != null and art.texture != null
+				and game.elapsed==paused and run.port==origin and run.credits==2000,"Modal freezes travel before commit.")
+			if game.screen != "encounter":
+				return
+			if not skip:
+				await stage(game.ENCOUNTERS[title][0])
+			var offer: Dictionary = trip.offer.duplicate()
+			key(KEY_ESCAPE)
+			var blocked: bool = game.screen=="menu" and game.buttons.SaveGame.disabled
+			key(KEY_ESCAPE)
+			record(label+" pause",blocked and game.screen=="encounter" and trip.offer==offer,"Resume preserves the offer.")
+			if not offer.is_empty():
+				if skip:
+					key(KEY_TAB)
+					key(KEY_ENTER)
+				else:
+					tap("risk")
+				record(label+" decision",trip.offer.is_empty() and game.buttons.has("continue"),"Choice shows a result.")
+				if not skip:
+					await stage(game.ENCOUNTERS[title][0]+"-result")
+			var balance: int = trip.credits
+			var recap: String = trip.report
+			tap("continue")
+			if not skip and trip.in_transit():
+				record(label+" resume",game.screen=="flight" and game.elapsed==paused,"Resumes the paused crossing.")
+				game._process(run.duration(game.destination))
+			record(label+" dock",game.screen=="port" and run.port==game.destination and run.news==title
+				and run.report==recap and run.credits==balance and run.jumps==1,"One trip and one result.")
+			var outcome := [run.credits,run.cargo,run.stock,run.prices,run.report,run.jumps]
+			if skip:
+				record(label+" parity",outcome==normal,"Skipping preserves the entire outcome.")
+			else:
+				normal = outcome.duplicate(true)
+			game.load_game()
+			record(label+" reload",game.screen=="port" and run.report==recap and run.credits==balance
+				and run.cargo==trip.cargo and run.prices==trip.prices,"Autosave restores the outcome.")
+
+	# Spend the last credits on a ticket. Customs must be seen before game over.
+	run.start()
+	game.destination = (run.port+1)%run.ports.size()
+	run.credits = run.fare(game.destination)
+	run.rules["arrival event chance"] = 0.0
+	game.depart()
+	game.trip.event("Customs Shake-Down")
+	game.skip_flight()
+	record("zero cash notice",game.screen=="encounter" and game.buttons.has("continue")
+		and not game.buttons.has("pay"),"Identical stakes show only Continue.")
+	tap("continue")
+	record("stranded arrival",game.screen=="over" and run.credits==0,"The notice precedes game over.")
+	game.load_game()
+	record("stranded reload",game.screen=="over" and run.news=="Customs Shake-Down","No replay after game over.")

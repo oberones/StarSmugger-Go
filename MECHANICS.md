@@ -103,3 +103,16 @@ New games start at one of four equally likely Inner ports. Prices are truncated 
 Complete Trading and completed flights autosave. A flight commits its fare, port, stock, jump counter, price refresh, event and stranded check in that order. Each of seven events is equally likely once triggered. Monetary losses use the greater of the uniform integer base and truncated wealth share, limited by available cash. Strike doubles listed prices, glut halves one listed price with a floor of one, and lost cargo removes a unit of a randomly chosen owned type.
 
 Godot usability changes include visible quantity controls, keyboard navigation, clear unavailable actions, location-specific backdrops and an explicit cargo readout. Save files preserve the visit inventory, event and jump counter. The stranded check uses the combined cash and local liquidation value to avoid ending a recoverable run. The game has one open-ended trading mode with no combat or direct flight controls.
+
+## Encounter choices
+
+Each departure stages one trip using the existing 30% roll, after drawing destination stock and applying any fourth-jump refresh. The fare and outcome commit once at docking, after the player resolves the encounter. Skipping only advances the animation. Pausing preserves the offer, including the named cargo unit. The completed save contains the recap.
+
+| Encounter | Timing | Action | Chance | Success cost | Failure cost |
+| --- | --- | --- | --- | --- | --- |
+| Pirate Ambush | Flight | Escape | 1/2 | Free | Bill plus one displayed unit, or twice the bill with no cargo |
+| Engine Malfunction | Flight | Patch | 3/5 | 50% | 175% |
+| Crew Mutiny | Flight | Negotiate | 3/4 | 75% | 175% |
+| Customs Shake-Down | Port | Bluff | 1/3 | Free | 150% |
+
+The guaranteed payment is the original cash-limited bill. Multiply that bill by the listed percentage, round down and cap the result at post-fare cash. The player can still take the risk when cash cannot cover the full penalty. Only show Continue if all outcomes are identical, including cargo. Lost Cargo appears in transit. Merchant Strike and Market Glut appear at port. These three events retain their automatic effects.

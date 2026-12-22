@@ -43,6 +43,12 @@ Remember to subtract the fare. If you buy five units at 30 credits each and sell
 
 You pay on arrival. Fuel is included, so **Refuel Ship** stays disabled. Pirates, customs fees, and lost cargo can spoil a profitable run. If your cash plus the value of cargo you can sell locally falls below **15 credits**, you’re stranded and the voyage ends.
 
+## Encounters
+
+Each trip has a 30% chance of one encounter. Pirates, engine trouble, crew demands and lost cargo interrupt your flight. Customs officers, merchant strikes and market gluts appear at the destination. Skipping the animation still stops for encounters.
+
+Compare the guaranteed payment with the odds and costs of the alternative. A failed escape can cost a specific cargo unit. You can never lose more credits than you have left after the fare. When there is no decision to make, read the notice and select **Continue**. The port terminal keeps a short recap until your next trip.
+
 ## Controls
 
 Click the on-screen buttons or use the keyboard.
@@ -59,7 +65,7 @@ Click the on-screen buttons or use the keyboard.
 
 The game uses **one save slot**. Choosing **Done** at the trader or arriving at a port updates it. A new voyage replaces your previous save the first time you save or autosave.
 
-Press **Esc** and choose **Save Game** to save manually. Saving in flight keeps your departure port and pre-flight balance. Choose **Load Game** to continue from the last save.
+Press **Esc** and choose **Save Game** to save manually. Manual saves are available between journeys. Pausing during an encounter preserves the offer until you resume. Choose **Load Game** to continue from the last save.
 
 If you have no save in this version, **Load Game** can import an original MonoGame save. Your first port gets fresh listings. Your next save leaves the original file untouched.
 
