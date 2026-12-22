@@ -6,9 +6,19 @@ Star Smuggler is an open-ended space trading game. Build your fortune across the
 
 ![The view from port in Star Smuggler](shots/port.png)
 
+## Install
+
+Download the package for your computer from [GitHub Releases](https://github.com/oberones/StarSmugger-Go/releases).
+
+- **macOS (Apple silicon and Intel)** Open the DMG and drag Star Smuggler to Applications.
+- **Windows x64** Run the Setup executable and open Star Smuggler from the Start menu.
+- **Linux x64** Make the AppImage executable with `chmod +x StarSmuggler-*-Linux-x64.AppImage` and launch it. The AppImage requires FUSE 2 or extraction with `--appimage-extract`.
+
+The Mac app is ad hoc signed and has no Apple notarization. The Windows installer is unsigned. Both systems may display a warning when you open the download.
+
 ## Your first voyage
 
-On your Mac, open the **Build** folder, double-click **Game.app**, and choose **New Game**.
+Launch Star Smuggler and choose **New Game**.
 
 1. **Visit Trader** to see six goods. Use **−** and **+** to set the quantity, then choose **Buy**. The price shown is for one unit. Each unit takes one cargo slot.
 2. Choose **Done** to save and board your ship. To check fares before buying, choose **Return to Ship** from the port instead.
@@ -53,6 +63,4 @@ Press **Esc** and choose **Save Game** to save manually. Saving in flight keeps 
 
 If you have no save in this version, **Load Game** can import an original MonoGame save. Your first port gets fresh listings. Your next save leaves the original file untouched.
 
-## Private use
-
-This copy includes original game files for the owner’s use on their own computer. Do not share or publish it. See [Credits](CREDITS.md) for asset details.
+See [Credits](CREDITS.md) for the original assets and font license.

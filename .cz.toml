@@ -2,6 +2,10 @@
 name = "cz_conventional_commits"
 tag_format = "v$version"
 version_scheme = "semver2"
-version = "0.0.1"
+version = "1.0.0"
+version_files = [
+    "project.godot:^config/version=",
+    "export_presets.cfg:^application/short_version=",
+    "export_presets.cfg:^application/version=",
+]
 update_changelog_on_bump = true
-major_version_zero = true

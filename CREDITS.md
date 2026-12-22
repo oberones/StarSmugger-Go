@@ -1,6 +1,6 @@
 # Original game files
 
-Star Smuggler was provided by its developer for this private port. All source paths below are relative to /Users/oberon/Projects/coding/monogame/StarSmuggler. The nine port scenes, artwork, animation, audio recordings and font are the original assets. The font license is bundled.
+The paths below refer to the original Star Smuggler MonoGame project. The nine port scenes, artwork, animation, audio recordings and font are the original assets. The font license is bundled.
 
 - `Content/Fonts/ShareTechMono-Regular.ttf`
 - `Content/Fonts/ShareTechMono-OFL.txt`

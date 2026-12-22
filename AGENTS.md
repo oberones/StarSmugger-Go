@@ -2,13 +2,13 @@
 
 ## Project Structure
 
-Open `project.godot` in Godot 4.5.1. The main scene is `Bridge.tscn`. Keep trading, travel, and save logic in `scripts/voyage.gd`. Use `scripts/bridge.gd` for input and screen transitions, `scripts/console_view.gd` for drawing, and `scripts/audio.gd` for sound.
+Open `project.godot` in Godot 4.7.2. The main scene is `Bridge.tscn`. Keep trading, travel, and save logic in `scripts/voyage.gd`. Use `scripts/bridge.gd` for input and screen transitions, `scripts/console_view.gd` for drawing, and `scripts/audio.gd` for sound.
 
 The game reads `data/catalog.json` and `mechanics.json` at runtime. Keep rule changes consistent with `MECHANICS.md`. Runtime media lives in `content/`. Check `export_presets.cfg` when adding JSON files so exported builds include them. The Unity entry point in `Assets/Editor/CraftBuild.cs` delegates the Mac build to Godot.
 
 ## Development and Builds
 
-Run commands from the repository root with Godot 4.5.1 available as `godot`.
+Run commands from the repository root with Godot 4.7.2 available as `godot`.
 
 - `godot --headless --editor --import` imports resources before the first run.
 - `godot --path .` launches the game. Alternatively, press F5 in the editor.
@@ -26,8 +26,8 @@ Run `godot --headless --script res://tests/economy_check.gd` for economy and sav
 
 For interaction changes, extend `scripts/flight_check.gd` and inspect `shots/self-test.json` after building. Verify keyboard focus and audio manually.
 
-## Commits and Private Review
+## Commits and Releases
 
-No commit history exists yet. Use short imperative subjects such as `Preserve cargo on save migration`. For local review, describe gameplay changes and list the checks run. Exclude generated caches and builds from commits.
+Use Conventional Commits such as `fix: preserve cargo on save migration`. Describe gameplay changes and list checks in pull requests. Exclude generated caches and builds from commits.
 
-The README restricts the game to private use on the owner’s computer. Do not publish or share the project, builds, or screenshots.
+Pull requests run unit tests only. Use Commitizen for version changes and follow [the release instructions](BUILDING.md#publishing-a-release) to publish installers from a version tag.
