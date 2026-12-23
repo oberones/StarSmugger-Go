@@ -113,8 +113,13 @@ def smoke_test(executable, work):
 def mac_package(game, work, prefix):
     output = work / f"{prefix}-macOS-universal.dmg"
     (game.parent / "Applications").symlink_to("/Applications")
+    # hdiutil's automatic sizing can exhaust the image during the copy.
+    # Reserve space for filesystem metadata and temporary files before compression.
+    payload_bytes = sum(path.stat().st_size for path in game.rglob("*") if path.is_file())
+    mib = 1024 * 1024
+    size_mib = (payload_bytes + mib - 1) // mib + 128
     run("hdiutil", "create", "-volname", "Star Smuggler", "-srcfolder", game.parent,
-        "-format", "UDZO", output)
+        "-size", f"{size_mib}m", "-format", "UDZO", output)
     mount = work / "mounted"
     run("hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mount, output)
     try:
