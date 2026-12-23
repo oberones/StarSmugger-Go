@@ -1,3 +1,9 @@
+## v1.2.0 (2026-12-22)
+
+### Feat
+
+- add illustrated encounters during flight and at port
+
 ## v1.1.0 (2026-12-22)
 
 ### Feat
