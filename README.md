@@ -20,10 +20,10 @@ The Mac app is ad hoc signed and has no Apple notarization. The Windows installe
 
 Launch Star Smuggler and choose **New Game**.
 
-1. **Visit Trader** to see six goods. Use **−** and **+** to set the quantity, then choose **Buy**. The price shown is for one unit. Each unit takes one cargo slot.
+1. **Visit Trader** to see six goods. **Can afford** shows how many units your credits cover. **Buy max** also accounts for free cargo slots. Select a good, choose **Buy**, then use **−**, **+** or **Buy Max**. Check the balance and choose **Confirm Buy**.
 2. Choose **Done** to save and board your ship. To check fares before buying, choose **Return to Ship** from the port instead.
 3. Browse ports with **Prev.** and **Next**. Pick a destination and choose **Travel**. Your ship flies automatically.
-4. On arrival, check **Recent Event** for news, then **Visit Trader**. If the trader lists your cargo, choose a quantity and **Sell**.
+4. On arrival, check **Recent Event** for news, then **Visit Trader**. If the trader lists your cargo, select it and choose **Sell**. Set a quantity or choose **Sell All**, then **Confirm Sale**. Switching goods or modes resets the quantity to one when possible.
 
 **Traders only buy what they list.** If nobody wants your cargo here, you’ll need enough cash to try another port.
 
