@@ -1,3 +1,13 @@
+## v1.3.0 (2026-12-22)
+
+### Feat
+
+- show trade limits and preview maximum purchases and sales
+
+### Fix
+
+- reserve space for the game when creating the macOS disk image
+
 ## v1.2.0 (2026-12-22)
 
 ### Feat
