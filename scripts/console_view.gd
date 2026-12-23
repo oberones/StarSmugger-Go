@@ -67,6 +67,38 @@ func panel(box: Rect2, tint := Color("#081524eb")):
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	place(node, box)
 
+func trade_headers():
+	caption("Commodity",Rect2(246,218,352,36),23,DIM)
+	for column in [["Price",600,170],["Owned",770,140],["Can afford",910,200],["Buy max",1110,190]]:
+		caption(column[0],Rect2(column[1],218,column[2],36),23,DIM,true)
+
+func trade_row(y: int, action: String, select: Callable, selected: bool, title: String,
+		quote: String, tint: Color, owned: int, affordable: int, limit: int):
+	var row := button(action,"",Rect2(220,y,1088,43),select,true,true)
+	row.accessibility_name = "%s, price %s, owned %d, can afford %d, buy max %d" % [title,quote,owned,affordable,limit]
+	if selected:
+		row.add_theme_stylebox_override("normal",style(Color("#16444b"),CYAN,1))
+		panel(Rect2(224,y+5,6,33),CYAN)
+	caption(title,Rect2(246,y,352,43),26,CYAN if selected else INK)
+	caption(quote,Rect2(600,y,170,43),25,tint,true)
+	caption(str(owned),Rect2(770,y,140,43),25,CYAN,true)
+	caption(str(affordable),Rect2(910,y,200,43),25,INK,true).name = "Affordable_"+action
+	caption(str(limit),Rect2(1110,y,190,43),25,GREEN if limit else DIM,true).name = "Limit_"+action
+
+func trade_details(title: String, description: String, quantity: int, preview: String, available: bool):
+	panel(Rect2(211,530,1105,202),Color("#061921"))
+	panel(Rect2(211,530,1105,2),Color("#357074"))
+	caption(title,Rect2(232,535,300,54),27,AMBER)
+	caption(description,Rect2(538,535,764,54),22,DIM,false,true)
+	caption(str(quantity),Rect2(584,599,83,56),30,INK,true).name = "TradeQuantity"
+	caption(preview,Rect2(232,666,789,56),25,GREEN if available else AMBER).name = "TradePreview"
+
+func trade_mode(id: String, title: String, x: int, selected: bool, select: Callable):
+	var mode := button(id,title,Rect2(x,599,119,56),select)
+	if selected:
+		mode.add_theme_stylebox_override("normal",style(Color("#175057"),CYAN,2))
+		mode.add_theme_color_override("font_color",CYAN)
+
 func trade_control_strip():
 	# Cover the painted hardware below the glass with a recessed metal plate.
 	var plate := Rect2(171,792,1194,118)

@@ -116,6 +116,67 @@ func finish():
 		DirAccess.remove_absolute(game.run.save_path)
 	get_tree().quit(0 if file and steps.all(func(s): return s.passed) else 1)
 
+func check_trade_panel(item: String):
+	var run = game.run
+	var balance: int = run.credits
+	var price: int = run.price(item)
+	var other := ""
+	for id in run.stock:
+		if id != item and run.price(id) <= 6 * price:
+			other = id
+			break
+	run.credits = 6 * price
+	run.cargo[other] = run.capacity - 3
+	game.open_market()
+	tap("row_"+item)
+	tap("max")
+	await stage("trade-max")
+	var preview: String = game.surface.get_node("TradePreview").text
+	record("maximum preview",game.trade_quantity == 3 and game.buttons.plus.disabled
+		and game.surface.get_node("Affordable_row_"+item).text == "6"
+		and game.surface.get_node("Limit_row_"+item).text == "3"
+		and preview == "Cost %d CR     Balance %d CR     Cargo 30/30" % [3*price,3*price],
+		"Six affordable, three fit. Preview shows the exact total, balance and hold.")
+	tap("row_"+other)
+	var reset: bool = game.trade_quantity == 1
+	tap("sell")
+	tap("max")
+	tap("buy")
+	reset = reset and game.trade_quantity == 1
+	tap("row_"+item)
+	tap("max")
+	tap("cancel")
+	record("reset preview",reset and game.trade_quantity == 1 and run.credits == 6*price
+		and run.cargo == {other:27},"Changing goods, toggling and cancelling discard unconfirmed quantities.")
+	tap("sell")
+	record("empty sale",game.buttons.confirm.disabled and game.buttons.max.disabled
+		and game.surface.get_node("TradePreview").text == "None in hold","No sale without inventory.")
+	tap("buy")
+	game.buttons.max.grab_focus()
+	key(KEY_ENTER)
+	game.buttons.confirm.grab_focus()
+	key(KEY_ENTER)
+	var refreshed: bool = game.buttons["row_"+item].has_focus()
+	for id in run.stock:
+		refreshed = refreshed and game.surface.get_node("Limit_row_"+id).text == "0" 			and game.surface.get_node("Affordable_row_"+id).text == str(run.affordable_units(id))
+	record("full hold",refreshed and run.credits == 3*price and run.cargo.get(item) == 3
+		and game.buttons.confirm.disabled and game.surface.get_node("TradePreview").text == "Hold full",
+		"Keyboard purchase refreshes all rows and restores focus to the selected good.")
+	tap("sell")
+	tap("max")
+	await stage("trade-sell")
+	var selling: bool = game.trade_quantity == 3 and run.credits == 3*price and run.cargo.get(item) == 3
+	tap("confirm")
+	record("sell all",selling and run.cargo == {other:27} and run.credits == 6*price
+		and game.buttons.confirm.disabled and game.message.begins_with("Sold 3"),"Sell All affects only the selected good.")
+	run.cargo.clear()
+	run.credits = price - 1
+	tap("buy")
+	record("insufficient credits",game.buttons.max.disabled and game.buttons.confirm.disabled
+		and game.surface.get_node("TradePreview").text == "Not enough credits","Explain an unaffordable purchase.")
+	run.credits = balance
+	game.open_market()
+
 func fly(bridge, path: String):
 	game = bridge
 	output = path
@@ -195,12 +256,18 @@ func fly(bridge, path: String):
 			item = id
 			break
 	var price: int = run.price(item)
-	tap("plus_"+item)
-	tap("buy_"+item)
+	await check_trade_panel(item)
+	tap("row_"+item)
+	tap("plus")
+	tap("confirm")
 	await stage("trader")
 	var bought: bool = run.cargo.get(item,0) == 2 and run.credits == starting_credits-2*price
-	tap("minus_"+item)
-	tap("sell_"+item)
+	tap("sell")
+	tap("max")
+	tap("minus")
+	tap("confirm")
+	tap("buy")
+	tap("max")
 	record("act",bought and run.cargo.get(item,0)==1 and run.credits==starting_credits-price,
 		"Bought two units of %s at %d credits each, sold one and retained %d." % [run.items[item].name,price,run.cargo.get(item,0)])
 	tap("back")

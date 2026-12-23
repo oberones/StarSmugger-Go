@@ -29,6 +29,15 @@ func _initialize():
 	run.port = 0
 	run.stock_visit()
 	var common: String = run.stock[0]
+	var price := run.price(common)
+	run.credits = price - 1
+	check(run.affordable_units(common) == 0 and not run.trade(common,1,true),"one credit short")
+	run.credits = 6 * price
+	check(run.affordable_units(common) == 6 and run.trade_limit(common,true) == 6,"exact funds for six")
+	run.cargo[common] = 27
+	check(run.affordable_units(common) == 6 and run.trade_limit(common,true) == 3,"space limits the purchase independently")
+	check(run.trade(common,3,true) and run.trade_limit(common,true) == 0 and run.affordable_units(common) == 3,"full hold with credits left")
+	check(run.trade_limit(common,false) == 30 and run.trade(common,30,false) and run.trade_limit(common,false) == 0,"sell all then none")
 	run.credits = 214000
 	check(not run.trade(common,31,true) and run.cargo_load()==0,"reject a full-hold overflow")
 	check(run.trade(common,30,true) and not run.trade(common,1,true),"fill exactly 30 slots")

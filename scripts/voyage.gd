@@ -99,11 +99,14 @@ func stock_visit():
 func price(id: String) -> int:
 	return int(prices[ports[port].id][id])
 
+func affordable_units(id: String) -> int:
+	return floori(float(credits) / price(id))
+
 func trade_limit(id: String, buying: bool) -> int:
 	if id not in stock:
 		return 0
 	if buying:
-		return mini(capacity - cargo_load(), floori(float(credits) / price(id)))
+		return mini(capacity - cargo_load(), affordable_units(id))
 	return int(cargo.get(id, 0))
 
 func trade(id: String, qty: int, buying: bool) -> bool:

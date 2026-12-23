@@ -13,7 +13,9 @@ var menu_font := FontVariation.new()
 var menu: Dictionary
 var screen := "menu"
 var suspended := ""
-var quantities := {}
+var trade_item := ""
+var buying := true
+var trade_quantity := 1
 var destination := 0
 var trip
 var skipped := false
@@ -214,31 +216,47 @@ func draw_port():
 	button("fuel","Refuel Ship",action_boxes[2],func(): pass,false,false,25,"Fuel is included in the travel fare.")
 
 func open_market():
-	quantities.clear()
+	trade_item = run.stock[0]
+	buying = true
+	trade_quantity = int(run.rules["initial quantity"])
 	message = ""
 	show_screen("trade")
+	buttons["row_"+trade_item].grab_focus()
 
 func open_routes():
 	destination = run.rng.randi_range(0,3)
 	message = ""
 	show_screen("travel")
 
-func trade_action(id: String, buying: bool):
-	var qty := int(quantities.get(id,1))
-	if run.trade(id,qty,buying):
-		var verb := "Bought" if buying else "Sold"
-		message = "%s %d × %s for %d credits." % [verb,qty,run.items[id].name,qty*run.price(id)]
-	draw_again(("buy_" if buying else "sell_")+id)
+func select_trade(id: String, buy: bool, action: String):
+	if trade_item != id or buying != buy:
+		trade_item = id
+		buying = buy
+		set_trade_quantity(int(run.rules["initial quantity"]), action)
 
-func change_quantity(id: String, direction: int):
-	quantities[id] = clampi(int(quantities.get(id,1))+direction,1,run.capacity)
-	draw_again(("plus_" if direction > 0 else "minus_")+id)
+func set_trade_quantity(value: int, action: String):
+	trade_quantity = value
+	message = ""
+	draw_again(action)
+
+func confirm_trade():
+	var total := trade_quantity * run.price(trade_item)
+	if run.trade(trade_item, trade_quantity, buying):
+		var verb := "Bought" if buying else "Sold"
+		message = "%s %d × %s for %d credits." % [verb,trade_quantity,run.items[trade_item].name,total]
+	else:
+		message = "Trade unavailable. Check your credits and cargo."
+	trade_quantity = int(run.rules["initial quantity"])
+	draw_again("row_"+trade_item)
 
 func draw_again(action: String):
 	var was_focused := get_viewport().gui_get_focus_owner() != null
 	show_screen(screen)
-	if was_focused and buttons.has(action) and not buttons[action].disabled:
-		buttons[action].grab_focus()
+	if was_focused and buttons.has(action):
+		if not buttons[action].disabled:
+			buttons[action].grab_focus()
+		elif screen == "trade":
+			buttons["row_"+trade_item].grab_focus()
 
 func draw_trade():
 	var p: Dictionary = run.ports[run.port]
@@ -247,23 +265,21 @@ func draw_trade():
 	caption(p.name,Rect2(222,165,660,56),37,AMBER)
 	var hud := caption(status_text(),Rect2(865,176,455,42),24,CYAN)
 	hud.name = "HoldReadout"
-	for header in [["Commodity",232],["Price",757],["Hold",879],["Quantity",978]]:
-		caption(header[0],Rect2(header[1],239,140,35),22,DIM)
+	trade_headers()
 	for i in run.stock.size():
-		draw_listing(run.stock[i], 282+i*76)
-	var feedback := "Choose a quantity to buy or sell." if message.is_empty() else message
+		draw_listing(run.stock[i], 256+i*44)
+	var limit := run.trade_limit(trade_item,buying)
+	trade_quantity = clampi(trade_quantity,mini(1,limit),limit)
+	draw_trade_panel(limit)
+	var feedback := "Select a good, then review your trade." if message.is_empty() else message
 	trade_control_strip()
 	caption(feedback, Rect2(232,816,777,70),23,GREEN,false,true).name = "TradeFeedback"
 	button("back","Back",Rect2(1043,819,116,64),func(): show_screen("port"))
 	button("done","Done",Rect2(1175,819,116,64),done_trading)
 
 func draw_listing(id: String, y: int):
-	var item: Dictionary = run.items[id]
-	var qty := int(quantities.get(id,run.rules["initial quantity"]))
-	caption(item.name,Rect2(232,y,500,37),29)
-	caption(item.description,Rect2(232,y+30,524,44),18,DIM,false,true)
 	var quote := run.price(id)
-	var expected := maxi(1,int(item.base * (1.0 + run.markup(id,run.ports[run.port].zone))))
+	var expected := maxi(1,int(run.items[id].base * (1.0 + run.markup(id,run.ports[run.port].zone))))
 	var ratio := float(quote)/expected
 	var tint := GREEN
 	var marker := ""
@@ -277,14 +293,30 @@ func draw_listing(id: String, y: int):
 		tint = INK
 	elif ratio > run.rules["expensive ratio"]:
 		tint = AMBER
-	caption("%d%s" % [quote,marker],Rect2(757,y,120,46),25,tint)
-	caption(str(int(run.cargo.get(id,0))),Rect2(889,y,67,46),25,CYAN)
-	button("minus_"+id,"−",Rect2(963,y,42,46),change_quantity.bind(id,-1),qty>1)
-	caption(str(qty),Rect2(1008,y,49,46),24,INK,true)
-	button("plus_"+id,"+",Rect2(1058,y,42,46),change_quantity.bind(id,1),qty<run.capacity)
-	var can_buy := qty <= run.trade_limit(id,true)
-	button("buy_"+id,"Buy",Rect2(1122,y,81,46),trade_action.bind(id,true),can_buy,false,23,"" if can_buy else "Requires %d credits and %d free cargo slots." % [quote*qty,qty])
-	button("sell_"+id,"Sell",Rect2(1210,y,81,46),trade_action.bind(id,false),qty<=run.trade_limit(id,false),false,23,"Sell from your hold at the listed price.")
+	var action := "row_"+id
+	trade_row(y,action,select_trade.bind(id,buying,action),id == trade_item,
+		run.items[id].name,"%d%s" % [quote,marker],tint,run.cargo.get(id,0),
+		run.affordable_units(id),run.trade_limit(id,true))
+
+func draw_trade_panel(limit: int):
+	var item: Dictionary = run.items[trade_item]
+	var total := trade_quantity * run.price(trade_item)
+	var change := trade_quantity if buying else -trade_quantity
+	var preview := "%s %d CR     Balance %d CR     Cargo %d/%d" % [
+		"Cost" if buying else "Receive",total,run.credits-total if buying else run.credits+total,
+		run.cargo_load()+change,run.capacity]
+	if limit == 0:
+		preview = "None in hold"
+		if buying:
+			preview = "Hold full" if run.cargo_load() == run.capacity else "Not enough credits"
+	trade_details(item.name,item.description,trade_quantity,preview,limit > 0)
+	trade_mode("buy","Buy",222,buying,select_trade.bind(trade_item,true,"buy"))
+	trade_mode("sell","Sell",342,not buying,select_trade.bind(trade_item,false,"sell"))
+	button("minus","−",Rect2(523,599,60,56),set_trade_quantity.bind(trade_quantity-1,"minus"),trade_quantity>1)
+	button("plus","+",Rect2(668,599,60,56),set_trade_quantity.bind(trade_quantity+1,"plus"),trade_quantity<limit)
+	button("max","Buy Max" if buying else "Sell All",Rect2(750,599,177,56),set_trade_quantity.bind(limit,"max"),limit>0)
+	button("confirm","Confirm Buy" if buying else "Confirm Sale",Rect2(1032,599,272,56),confirm_trade,limit>0)
+	button("cancel","Cancel",Rect2(1032,666,272,56),set_trade_quantity.bind(int(run.rules["initial quantity"]),"row_"+trade_item),limit>0)
 
 func done_trading():
 	var next := "over" if run.stranded() else "travel"
