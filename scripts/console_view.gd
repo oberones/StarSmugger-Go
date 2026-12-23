@@ -145,3 +145,47 @@ func button(id: String, title: String, box: Rect2, callback: Callable, enabled :
 func clicked():
 	pass
 
+
+const ENCOUNTERS = {
+	"Pirate Ambush":["pirates", "A raider has locked onto your freighter. The captain demands tribute for safe passage.", "Pay tribute", "Attempt escape"],
+	"Engine Malfunction":["engine", "The drive is overheating. Your engineer can fit a new regulator or try a temporary patch.", "Order repairs", "Patch the drive"],
+	"Crew Mutiny":["crew", "The crew has shut down the bridge. They want a raise before they return to work.", "Meet demands", "Negotiate"],
+	"Customs Shake-Down":["customs", "A customs officer holds your clearance papers hostage. A quiet payment could speed things up.", "Pay the bribe", "Bluff"],
+	"Lost Cargo":["cargo", "A pressure alarm sounds in the cargo bay. The outer hatch has sprung open."],
+	"Merchant Strike":["strike", "Merchants have shut their stalls in protest. The few suppliers still trading have raised their prices."],
+	"Market Glut":["glut", "A convoy has unloaded a surplus shipment at the docks. Dealers are clearing space at a discount."]
+}
+
+func draw_encounter(trip, decide: Callable, proceed: Callable):
+	var info: Array = ENCOUNTERS[trip.news]
+	panel(FULL, Color("#010715a8"))
+	teal_plate(Rect2(166,62,1204,900))
+	panel(Rect2(180,76,1176,872), Color("#071724"))
+	caption(trip.news.to_upper(), Rect2(213,83,725,65), 43, CYAN)
+	var location := "IN TRANSIT" if trip.in_transit() else "AT PORT"
+	caption(location, Rect2(1026,87,291,58), 28, AMBER, true)
+	var art := Rect2(192,152,1152,384)
+	panel(art.grow(2),Color("#416978"))
+	var banner := picture("Encounters/"+info[0],art)
+	banner.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	banner.name = "EncounterArt"
+	caption(info[1],Rect2(220,550,1096,88),32,INK,false,true)
+	panel(Rect2(220,651,1096,2),Color("#315261"))
+	var offer: Dictionary = trip.offer
+	if offer.is_empty():
+		caption(trip.report,Rect2(220,665,1096,90),34,AMBER,true,true)
+		caption("%d credits remaining" % trip.credits,Rect2(224,754,1088,48),29,GREEN,true)
+		button("continue","Continue",Rect2(572,828,392,80),proceed,true,false,34).grab_focus()
+		return
+	caption("%d credits available" % trip.credits,Rect2(220,663,1096,48),29,GREEN)
+	button("pay",info[2],Rect2(220,728,422,74),decide.bind(false),true,false,32).grab_focus()
+	button("risk",info[3],Rect2(671,728,645,74),decide.bind(true),true,false,32)
+	caption("Pay %d credits" % offer.bill,Rect2(220,812,422,50),30,INK,true)
+	var odds := "%d in %d" % [offer.wins,offer.total]
+	if 100 % int(offer.total) == 0:
+		odds = "%d%%" % (100 * offer.wins / offer.total)
+	var benefit := "pay nothing" if offer.win == 0 else "pay %d credits" % offer.win
+	caption("%s chance to %s" % [odds,benefit],Rect2(671,809,645,42),29,GREEN,true)
+	caption("Failure costs %d credits" % offer.loss,Rect2(671,848,645,42),29,AMBER,true)
+	if not offer.item.is_empty():
+		caption("plus 1 %s" % trip.items[offer.item].name,Rect2(671,885,645,42),29,AMBER,true)

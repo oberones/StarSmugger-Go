@@ -17,11 +17,18 @@ var cargo := {}
 var prices := {}
 var stock := []
 var jumps := 0
+var offer := {}
 var news := ""
 var report := ""
 var save_path := "user://voyage.json"
 
-func _init():
+func _init(source = null):
+	# Static data is shared. A trip owns its mutable economy and random state.
+	if source != null:
+		ports = source.ports
+		items = source.items
+		rules = source.rules
+		return
 	var catalog = JSON.parse_string(FileAccess.get_file_as_string("res://data/catalog.json"))
 	ports = catalog.ports
 	items = catalog.items
@@ -118,48 +125,107 @@ func sellable_value() -> int:
 func stranded() -> bool:
 	return credits + sellable_value() < int(rules["stranding threshold"])
 
-func arrive(to: int) -> bool:
+# Work on an isolated voyage until the player has finished the trip.
+func prepare_trip(to: int):
 	if to < 0 or to >= ports.size() or port == to or credits < fare(to):
+		return null
+	var trip = get_script().new(self)
+	trip.rng.state = rng.state
+	trip.credits = credits - fare(to)
+	trip.port = to
+	trip.capacity = capacity
+	trip.cargo = cargo.duplicate()
+	trip.prices = prices.duplicate(true)
+	trip.stock_visit()
+	trip.jumps = jumps + 1
+	if trip.jumps >= int(rules["market refresh jumps"]):
+		trip.refresh_prices()
+	if trip.rng.randf() < float(rules["arrival event chance"]):
+		trip.event(EVENTS[trip.rng.randi_range(0, EVENTS.size() - 1)])
+	return trip
+
+func commit_trip(trip) -> bool:
+	if trip == null or trip.port == port or not trip.offer.is_empty():
 		return false
-	credits -= fare(to)
-	port = to
-	stock_visit()
-	jumps += 1
-	if jumps >= int(rules["market refresh jumps"]):
-		refresh_prices()
-	news = ""
-	report = ""
-	if rng.randf() < float(rules["arrival event chance"]):
-		event(EVENTS[rng.randi_range(0, EVENTS.size() - 1)])
+	port = trip.port
+	credits = trip.credits
+	prices = trip.prices
+	stock = trip.stock
+	cargo = trip.cargo
+	jumps = trip.jumps
+	rng.state = trip.rng.state
+	news = trip.news
+	report = trip.report
 	return true
+
+func in_transit() -> bool:
+	return news in ["Pirate Ambush", "Engine Malfunction", "Crew Mutiny", "Lost Cargo"]
+
+func remove_units(id: String, units: int):
+	cargo[id] -= units
+	if cargo[id] <= 0:
+		cargo.erase(id)
 
 func event(title: String):
 	var quotes: Dictionary = prices[ports[port].id]
 	news = title
+	report = ""
+	offer = {}
 	match title:
 		"Merchant Strike":
 			for id in stock:
 				quotes[id] *= int(rules["Merchant Strike multiplier"])
-			report = "Local vendors are striking. Prices for every listed good have doubled."
+			report = "Prices for all listed goods have doubled."
 		"Market Glut":
 			var id = stock[rng.randi_range(0, stock.size() - 1)]
-			quotes[id] = maxi(1, floori(float(quotes[id]) / rules["Market Glut divisor"]))
-			report = "A cargo drop flooded the market. %s now sells for %d credits." % [items[id].name, price(id)]
+			var previous: int = quotes[id]
+			quotes[id] = maxi(1, floori(float(previous) / rules["Market Glut divisor"]))
+			report = "%s fell from %d to %d credits." % [items[id].name, previous, price(id)]
 		"Lost Cargo":
-			report = "A cargo hatch opened in transit. Your hold was empty."
+			report = "Your hold was empty. Nothing was lost."
 			if not cargo.is_empty():
 				var id = cargo.keys()[rng.randi_range(0, cargo.size() - 1)]
-				cargo[id] -= int(rules["Lost Cargo units"])
-				if cargo[id] <= 0:
-					cargo.erase(id)
-				report = "A cargo hatch opened in transit. One unit of %s was lost." % items[id].name
+				var units := mini(cargo[id], rules["Lost Cargo units"])
+				remove_units(id, units)
+				report = "Lost %d %s in transit." % [units, items[id].name]
 		_:
 			var base := rng.randi_range(rules[title+" base minimum"], rules[title+" base maximum"])
 			var fraction := rng.randf_range(rules[title+" wealth minimum"], rules[title+" wealth maximum"])
-			var paid := mini(credits, maxi(base, int(credits * fraction)))
-			credits -= paid
-			var descriptions := {"Customs Shake-Down":"Customs demanded a bribe.", "Pirate Ambush":"Pirates intercepted the ship.", "Engine Malfunction":"The engines needed emergency repairs.", "Crew Mutiny":"Your crew demanded higher wages."}
-			report = descriptions[title] + " You paid %d credits." % paid
+			var bill := mini(credits, maxi(base, int(credits * fraction)))
+			var item := ""
+			if title == "Pirate Ambush" and not cargo.is_empty():
+				item = cargo.keys()[rng.randi_range(0, cargo.size()-1)]
+			var win := floori(bill * rules[title+" success percent"] / 100.0)
+			var loss := mini(credits, floori(bill * rules[title+" failure percent"] / 100.0))
+			if not item.is_empty():
+				loss = bill
+			if bill == win and bill == loss and item.is_empty():
+				report = "No credits left after the fare. Nothing was taken."
+				return
+			offer = {"bill":bill, "win":win, "loss":loss, "item":item,
+				"wins":int(rules[title+" wins"]), "total":int(rules[title+" outcomes"])}
+
+func resolve(risk: bool):
+	if offer.is_empty():
+		return
+	var paid: int = offer.bill
+	var lost := ""
+	var outcome := "Payment accepted."
+	if risk:
+		var success := rng.randi_range(1, offer.total) <= int(offer.wins)
+		paid = offer.win if success else offer.loss
+		var results := {
+			"Pirate Ambush":["Escaped.", "Escape failed."],
+			"Engine Malfunction":["Patch held.", "Patch failed."],
+			"Crew Mutiny":["Deal reached.", "Talks failed."],
+			"Customs Shake-Down":["Bluff worked.", "Bluff called."]}
+		outcome = results[news][0 if success else 1]
+		if not success and not offer.item.is_empty():
+			lost = " Lost 1 %s." % items[offer.item].name
+			remove_units(offer.item, 1)
+	credits -= paid
+	report = "%s %d credits paid.%s" % [outcome, paid, lost]
+	offer = {}
 
 func save(screen: String) -> bool:
 	var data := {"version":1, "port":port, "credits":credits, "capacity":capacity, "cargo":cargo, "prices":prices, "stock":stock, "jumps":jumps, "news":news, "report":report, "screen":screen}

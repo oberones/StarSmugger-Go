@@ -2,6 +2,102 @@
   "version": 1,
   "values": [
     {
+      "name": "Pirate Ambush wins",
+      "group": "events",
+      "value": 1,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Pirate Ambush outcomes",
+      "group": "events",
+      "value": 2,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Pirate Ambush success percent",
+      "group": "events",
+      "value": 0,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Pirate Ambush failure percent",
+      "group": "events",
+      "value": 200,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Engine Malfunction wins",
+      "group": "events",
+      "value": 3,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Engine Malfunction outcomes",
+      "group": "events",
+      "value": 5,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Engine Malfunction success percent",
+      "group": "events",
+      "value": 50,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Engine Malfunction failure percent",
+      "group": "events",
+      "value": 175,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Crew Mutiny wins",
+      "group": "events",
+      "value": 3,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Crew Mutiny outcomes",
+      "group": "events",
+      "value": 4,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Crew Mutiny success percent",
+      "group": "events",
+      "value": 75,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Crew Mutiny failure percent",
+      "group": "events",
+      "value": 175,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Customs Shake-Down wins",
+      "group": "events",
+      "value": 1,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Customs Shake-Down outcomes",
+      "group": "events",
+      "value": 3,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Customs Shake-Down success percent",
+      "group": "events",
+      "value": 0,
+      "source": "Encounter choices"
+    },
+    {
+      "name": "Customs Shake-Down failure percent",
+      "group": "events",
+      "value": 150,
+      "source": "Encounter choices"
+    },
+    {
       "name": "starting credits",
       "group": "start",
       "value": 500,
