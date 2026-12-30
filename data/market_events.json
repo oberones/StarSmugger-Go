@@ -1,0 +1,5 @@
+[
+  {"name":"Europa epidemic","port":"europa","items":["medigel","biofoam"],"side":"demand","percent":150,"duration":4},
+  {"name":"Mercury shutdown","port":"mercury","items":["alloy","plasteel_scraps"],"side":"supply","percent":140,"duration":3},
+  {"name":"Venus festival","port":"venus","items":["synthspice","holochips"],"side":"demand","percent":160,"duration":5}
+]

@@ -119,32 +119,32 @@
       "unit": "units"
     },
     {
-      "name": "same zone fare",
+      "name": "same zone fuel",
       "group": "travel",
       "value": 15,
-      "source": "GameManager.cs GetTravelCost (RVA 0x27cc)",
-      "unit": "credits"
+      "source": "Godot fuel consumption",
+      "unit": "units"
     },
     {
-      "name": "adjacent zone fare",
+      "name": "adjacent zone fuel",
       "group": "travel",
       "value": 17,
-      "source": "GameManager.cs GetTravelCost (RVA 0x27cc)",
-      "unit": "credits"
+      "source": "Godot fuel consumption",
+      "unit": "units"
     },
     {
-      "name": "two zone fare",
+      "name": "two zone fuel",
       "group": "travel",
       "value": 38,
-      "source": "GameManager.cs GetTravelCost (RVA 0x27cc)",
-      "unit": "credits"
+      "source": "Godot fuel consumption",
+      "unit": "units"
     },
     {
-      "name": "current port fare",
+      "name": "current port fuel",
       "group": "travel",
       "value": 0,
-      "source": "GameManager.cs GetTravelCost (RVA 0x27cc)",
-      "unit": "credits"
+      "source": "Godot fuel consumption",
+      "unit": "units"
     },
     {
       "name": "same zone duration",
@@ -190,7 +190,7 @@
     {
       "name": "ship speed",
       "group": "travel",
-      "value": "(viewport width + 2 \u00d7 frame width) / travel duration",
+      "value": "(viewport width + 2 × frame width) / travel duration",
       "source": "Screens/TravelAnimationScreen.cs Refresh",
       "unit": "pixels/second"
     },
@@ -676,11 +676,101 @@
       "source": "Screens/GameOverScreen.cs"
     },
     {
-      "name": "stranding threshold",
-      "group": "rules",
-      "value": 15,
-      "source": "GameManager.cs CheckForGameOver (RVA 0x2638)",
-      "unit": "credits"
+      "name": "tank capacity",
+      "group": "travel",
+      "value": 100,
+      "source": "Godot refuelling",
+      "unit": "units"
+    },
+    {
+      "name": "fuel price",
+      "group": "travel",
+      "value": 1,
+      "source": "Godot refuelling",
+      "unit": "credits per unit"
+    },
+    {
+      "name": "Common depth",
+      "group": "market",
+      "value": [
+        12,
+        24
+      ],
+      "source": "Living markets"
+    },
+    {
+      "name": "MidTier depth",
+      "group": "market",
+      "value": [
+        6,
+        12
+      ],
+      "source": "Living markets"
+    },
+    {
+      "name": "Exotic depth",
+      "group": "market",
+      "value": [
+        2,
+        6
+      ],
+      "source": "Living markets"
+    },
+    {
+      "name": "recovery percent",
+      "group": "market",
+      "value": 25,
+      "source": "Living markets"
+    },
+    {
+      "name": "half depth adjustment",
+      "group": "market",
+      "value": 10,
+      "source": "Living markets"
+    },
+    {
+      "name": "low depth adjustment",
+      "group": "market",
+      "value": 25,
+      "source": "Living markets"
+    },
+    {
+      "name": "emergency percent",
+      "group": "market",
+      "value": 20,
+      "source": "Living markets"
+    },
+    {
+      "name": "report cost",
+      "group": "market",
+      "value": 10,
+      "source": "Living markets"
+    },
+    {
+      "name": "news lead",
+      "group": "market",
+      "value": 1,
+      "source": "Living markets"
+    },
+    {
+      "name": "local event jumps",
+      "group": "market",
+      "value": 3,
+      "source": "Living markets"
+    },
+    {
+      "name": "market price cap percent",
+      "group": "market",
+      "value": 250,
+      "source": "Living markets"
+    },
+    {
+      "name": "rotation only goods",
+      "value": [
+        "aetherium_core"
+      ],
+      "group": "market",
+      "source": "Living markets"
     }
   ]
 }
