@@ -1,0 +1,17 @@
+{
+  "zones": {
+    "Inner": {"quantum_seeds": {"import": "restricted"}}
+  },
+  "ports": {
+    "luna": {
+      "neurodust": {"import": "prohibited", "sale": "prohibited"},
+      "neural_implants": {"import": "restricted", "sale": "restricted"}
+    },
+    "mercury": {"quantum_seeds": {"import": "legal"}},
+    "ceres": {"quantum_seeds": {"import": "legal"}},
+    "titan": {"neurodust": {"import": "legal", "sale": "legal"}},
+    "pluto": {"temporal_relics": {"export": "restricted"}},
+    "kuiper": {"quantum_seeds": {"sale": "prohibited"}}
+  },
+  "brokers": ["luna", "kuiper", "titan"]
+}

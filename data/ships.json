@@ -1,0 +1,5 @@
+{
+  "starter": {"name":"Wayfarer","price":0,"resale":0,"capacity":30,"slots":2,"burn":100,"overhead":0},
+  "courier": {"name":"Swift Courier","price":4400,"resale":60,"capacity":20,"slots":3,"burn":70,"overhead":0},
+  "freighter": {"name":"Atlas Freighter","price":5600,"resale":60,"capacity":55,"slots":4,"burn":125,"overhead":2}
+}

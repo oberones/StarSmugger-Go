@@ -186,7 +186,7 @@ Terminal=false
 
 def main(work, ref):
     if ref == "test":
-        run(editor(work), "--headless", "--path", ROOT, "--script", "res://tests/economy_check.gd")
+        run(editor(work), "--headless", "--path", ROOT, "--script", "res://tests/economy_check.gd", "--", work.as_posix())
         return
     check_tag(ref)
     game = export(work, editor(work), godot_file(work, "export_templates.tpz"), ref, sys.platform)

@@ -1,0 +1,9 @@
+{
+  "scanner":{"name":"Market scanner","price":900,"resale":50,"hulls":["starter","courier","freighter"],"effect":100,"description":"Free live reports on demand. No event forecasts beyond public news."},
+  "drive":{"name":"Efficient drive","price":950,"resale":50,"hulls":["starter","courier","freighter"],"effect":15,"description":"Reduce propulsion fuel by 15% before rounding. Hull overhead stays fixed."},
+  "extension":{"name":"Cargo extension","price":1800,"resale":50,"hulls":["starter","freighter"],"effect":10,"description":"Add 10 cargo slots. Unload excess cargo before removal."},
+  "hidden":{"name":"Concealed hold","price":2100,"resale":50,"hulls":["starter","courier"],"effect":4,"description":"Assign up to 4 units at port. Still illegal, uninsured and subject to pirate loss."},
+  "defense":{"name":"Evasion suite","price":2000,"resale":50,"hulls":["starter","courier","freighter"],"effect":3,"description":"Pirate escape improves from 1 in 2 to 3 in 4. Failure still risks cargo."},
+  "licence":{"name":"Luna licence","price":1600,"resale":50,"hulls":["starter","courier","freighter"],"port":"luna","item":"neural_implants","description":"Standing import and sale clearance for Neural Implants at Luna only."},
+  "crew":{"name":"Crew quarters","price":1650,"resale":50,"hulls":["starter","freighter"],"effect":7,"description":"Crew negotiation improves from 3 in 4 to 7 in 8."}
+}

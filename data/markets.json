@@ -1,0 +1,11 @@
+{
+  "mercury": {"exports":["alloy","plasteel_scraps"], "buyers":["medigel","biofoam","enceladite"]},
+  "venus": {"exports":["holochips","synthspice"], "buyers":["void_silk","starlight_essence"]},
+  "luna": {"exports":["medigel","stimpatches"], "buyers":["neural_implants","aetherium_core"]},
+  "mars": {"exports":["plasteel_scraps","alloy"], "buyers":["neurodust","grav_crystals","temporal_relics"]},
+  "ceres": {"exports":["neurodust","void_silk"], "buyers":["alloy","darkmatter_shards","cryobloom_spores"]},
+  "europa": {"exports":["biofoam","quantum_seeds"], "buyers":["plasteel_scraps","cryobloom_spores"]},
+  "titan": {"exports":["neural_implants","grav_crystals"], "buyers":["holochips","synthspice"]},
+  "pluto": {"exports":["temporal_relics","aetherium_core"], "buyers":["quantum_seeds","stimpatches"]},
+  "kuiper": {"exports":["enceladite","darkmatter_shards"], "buyers":["biofoam","medigel"]}
+}
