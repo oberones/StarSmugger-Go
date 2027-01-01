@@ -1,3 +1,9 @@
+## v1.4.0 (2026-12-31)
+
+### Feat
+
+- implement new market mechanics and graphics
+
 ## v1.3.0 (2026-12-22)
 
 ### Feat
